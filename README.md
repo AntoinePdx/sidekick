@@ -14,6 +14,8 @@ Pensée pour l'iPhone. Dans Safari : Partager, puis « Sur l'écran d'accueil »
 - **Notes** : accords, basses et leads continus joués comme un thérémine
 - **Ambiances** : vinyle, lieux, nature
 - Un looper à 4 pistes, avec export des pistes en WAV
+- **Garder** : récupère après coup ce que tu viens de jouer
+- Marche sans réseau après la première ouverture
 
 ## Fichiers
 
@@ -22,6 +24,8 @@ Pensée pour l'iPhone. Dans Safari : Partager, puis « Sur l'écran d'accueil »
 | `index.html` | toute l'app : interface et moteur audio |
 | `drums.js` | sons de batterie |
 | `atmos.js` | matières des ambiances |
+| `sw.js` | garde l'app et ses sons sur le téléphone |
+| `familjen.woff2` | police Familjen Grotesk (licence SIL OFL 1.1) |
 
 Pas de serveur ni de base de données. Les favoris et les réglages restent dans le navigateur.
 
