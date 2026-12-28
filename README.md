@@ -10,8 +10,9 @@ Pensée pour l'iPhone. Dans Safari : Partager, puis « Sur l'écran d'accueil »
 
 - **FX** : bruit blanc, lasers, montées, chutes, glitchs
 - **Batteries** : beats complets, dont de vraies boîtes à rythmes
-- **Tops** : boucles de batterie prêtes à poser, par genre (house 90, garage, Chicago, deep house, French touch, disco)
-- **Notes** et **Ambiances**
+- **Tops** : boucles de batterie prêtes à poser, par genre (house 90, garage, Chicago, deep house, filtrés, disco, analogique)
+- **Notes** : accords, basses et leads continus joués comme un thérémine
+- **Ambiances** : vinyle, lieux, nature
 - Un looper à 4 pistes, avec export des pistes en WAV
 
 ## Fichiers
