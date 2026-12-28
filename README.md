@@ -15,6 +15,7 @@ Pensée pour l'iPhone. Dans Safari : Partager, puis « Sur l'écran d'accueil »
 - **Ambiances** : vinyle, lieux, nature
 - Un looper à 4 pistes, avec export des pistes en WAV
 - **Garder** : récupère après coup ce que tu viens de jouer
+- **Caler** : pose les notes d'une prise sur la grille (1/4 à 1/16, triolets), sans toucher au son
 - Marche sans réseau après la première ouverture
 
 ## Fichiers
