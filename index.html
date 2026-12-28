@@ -119,7 +119,7 @@ h2{font-size:22px;margin:0}h3{font-size:16px;margin:16px 0 8px}
 .cats{display:flex;gap:4px;overflow-x:auto;margin:10px -16px 10px;padding:0 16px;scrollbar-width:none;border-bottom:1px solid var(--soft)}.cats button{flex:none;height:42px;font-size:15px;background:none;border-radius:0;padding:0 10px;color:var(--dim)}.cats [aria-pressed=true]{color:var(--ink);font-weight:700;box-shadow:inset 0 -3px var(--blue)}
 #bub{position:fixed;z-index:9;transform:translate(-50%,-100%);background:var(--ink);color:var(--bg);font-weight:700;font-size:18px;line-height:1;padding:10px 13px;border-radius:12px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s;font-variant-numeric:tabular-nums}#bub.s{opacity:1}#list .g{gap:6px}#list .g .fv::after{content:"★";float:right;color:var(--pink);font-size:14px;line-height:20px}#list>.g:nth-child(2){margin-top:12px}
 h3{scroll-margin-top:126px}.g .c{background:var(--blue);color:#fff}
-.ml .nm{font-weight:600;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ml .nm.e{color:var(--dim);font-weight:500}.ml .vu{grid-column:1/-1}.ml .k{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:4px 0 2px}.ml .k label{font-size:14px;line-height:1.1;color:var(--dim)}.ml .k input{display:block;height:34px}
+.ml .nm{font-weight:600;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ml .nm.e{color:var(--dim);font-weight:500}.ml .vu{grid-column:1/-1}.ml .k{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:4px 0 2px}.ml .k label{font-size:14px;line-height:1.1;color:var(--dim)}.ml .k input{display:block;height:34px}
 .vu{display:block;height:8px;border-radius:4px;overflow:hidden;position:relative;background:linear-gradient(90deg,var(--link) 0 72%,var(--pink) 72% 92%,var(--rec) 92%)}.vu i{position:absolute;inset:0;background:var(--soft);transform-origin:100% 0}
 .lv{padding:6px 0}.lv .o{padding:0}
 .ml{display:grid;grid-template-columns:20px 1fr;gap:4px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--soft)}
@@ -144,7 +144,7 @@ button:disabled,select:disabled{opacity:.4}
 <dialog id="dm" aria-labelledby="t2"><div class="dh"><h2 id="t2">Mixer</h2><button data-x>Fermer</button></div><div class="db"><div id="ml"></div>
 <div class="lv"><div class="o"><label for="dvol">Batterie en direct</label><input type="range" id="dvol" min="0" max="1.6" step=".01" style="width:50%"></div><span class="vu"><i></i></span></div>
 <div class="lv"><div class="o"><label for="avol">Ambiance en direct</label><input type="range" id="avol" min="0" max="1.6" step=".01" style="width:50%"></div><span class="vu"><i></i></span></div>
-<div class="ex"><select id="xf" aria-label="Contenu de l’export"><option value="1">Avec filtre et réverb</option><option value="0">Son brut</option></select><button id="stems">Exporter les pistes</button><button id="take">Enregistrer toute la prise</button></div>
+<div class="ex"><select id="xf" aria-label="Contenu de l’export"><option value="1">Avec filtre, réverb et pompe</option><option value="0">Son brut</option></select><button id="stems">Exporter les pistes</button><button id="take">Enregistrer toute la prise</button></div>
 <p>En WAV 24 bits. Les pistes ont toutes la même longueur : pose-les au même endroit dans Logic.</p>
 <details><summary>Crédits</summary><p>Sidekick, par Daybrake. Batteries, percussions et instruments : enregistrements du domaine public (CC0) de Versilian Studios et Karoryfer Samples. Boîtes à rythmes : TR-808 par Michael Fischer, TR-707 par François Dion, LinnDrum, CR-78, TR-505 et Rhythm King (domaine public, collection Sampled). Ambiances du domaine public : kvgarlic, Falcet, gluckose, felix.blume, foongaz, aurelien.leveque, stephan, ezwa, Lisa Redfern.</p></details>
 </div></dialog>
@@ -231,7 +231,7 @@ class Voice{
     const s2=1/(2*sr),ka=1-Math.exp(-s2/((E.gate?Math.min(.012,P[I.a]):P[I.a])*.6)),kd=P[I.d]>0?1-Math.exp(-s2/(P[I.d]*.35)):0,kr=1-Math.exp(-s2/((this.held&&!this.open?Math.min(.02,P[I.r]):P[I.r])*.35)),gate=this.held&&this.open;
     const amT=1-P[I.la]*(.5-.5*lf);if(this.first)this.am=amT;const ami=(amT-this.am)/n;
     const su=P[I.su],w1=P[I.w1]|0,w2=P[I.w2]|0,pw=P[I.pw],fm=P[I.fm]*(P[I.fd]>0?this.fe:1)/TAU,ring=P[I.ring],sync=P[I.sync],l1=P[I.l1]*on,l2=P[I.l2]*o2,ns=P[I.ns]*(1+P[I.rn]*ramp)*(ft===1?Math.min(3.2,Math.max(.8,Math.pow(3500/cut,.42))):P[I.l1]===0&&ft===0?Math.min(3.4,Math.max(.72,Math.pow(6000/cut,.36))):P[I.l1]===0&&ft===2?Math.min(2.2,Math.max(.8,Math.pow(cut/2500,.3))):1),drv=P[I.drv],id=1/Math.pow(drv,.6);
-    if(P[I.pr]>0)this.pq=(this.pq||0)+P[I.pr]*dt;const pnv=P[I.pr]>0?.92*Math.sin(TAU*(this.pq%1)):P[I.pn],pnl=Math.cos((pnv+1)*Math.PI/4)*1.414,pnr=Math.sin((pnv+1)*Math.PI/4)*1.414;const Z=this.z,crInc=P[I.cr]>0?P[I.cr]/sr:0,comb=P[I.cb],cfb=P[I.cf],vol=P[I.vol]*P[I.vm],v0=this.vz||vol,vi=(vol-v0)/n,dls=P[I.dl]*E.sD,rvs=P[I.rv]*E.sR;
+    if(P[I.pr]>0)this.pq=(this.pq||0)+P[I.pr]*dt;const pnv=P[I.pr]>0?.92*Math.sin(TAU*(this.pq%1)):P[I.pn],pnl=Math.cos((pnv+1)*Math.PI/4)*1.414,pnr=Math.sin((pnv+1)*Math.PI/4)*1.414;const Z=this.z,crInc=P[I.cr]>0?P[I.cr]/sr:0,comb=P[I.cb],cfb=P[I.cf],vol=P[I.vol]*P[I.vm],v0=this.vz||vol,vi=(vol-v0)/n,dls=P[I.dl]*E.sD+E.xD,rvs=P[I.rv]*E.sR+E.xR;
     const clen=comb>0?Math.min(4000,Math.max(8,sr/(440*Math.pow(2,(this.n[0]+P[I.ct]-69)/12)))):0;
     this.first=false;let env=this.env,st=this.st;const pcn=nc/nn;
     for(let i=0;i<n;i++){let a0=0,b0=0,a1=0,b1=0;
@@ -263,8 +263,8 @@ class Voice{
 /* Écho ping-pong façon bande, puis réverbe à 8 lignes */
 class Fx{constructor(sr){this.sr=sr;const m=this.dm=Math.ceil(sr*2.2);this.dl=new Float32Array(m);this.dr=new Float32Array(m);this.di=0;this.dt=sr*.375;this.fl=this.fr2=this.gl=this.gr=0;
     this.rl=[1433,1601,1867,2053,2251,2399,2617,2797].map(v=>Math.round(v*sr/48000));this.rb=this.rl.map(v=>new Float32Array(v+64));this.ri=new Int32Array(8);this.rd=new Float64Array(8);this.rx=new Float64Array(8);this.rg=new Float64Array(8);
-    this.al=[142,107,379,277,149,113,389,283].map(v=>Math.round(v*sr/48000));this.ab=this.al.map(v=>new Float32Array(v));this.ai=new Int32Array(8);this.rm=0}
-  run(B,O,n,E,len){const sr=this.sr,tg=Math.min(this.dm-4,60/E.bpm*.75*sr),fb=.25+E.echo*.55,dm=this.dm,rg=this.rg,T60=(.8+E.rev*E.rev*7)*len;
+    this.al=[142,107,379,277,149,113,389,283].map(v=>Math.round(v*sr/48000));this.ab=this.al.map(v=>new Float32Array(v));this.ai=new Int32Array(8);this.rm=0;this.we=0}
+  run(B,O,n,E,len){const sr=this.sr,tg=Math.min(this.dm-4,60/E.bpm*.75*sr),fb=.25+E.echo*.55+(E.kE||0)*.12,dm=this.dm,rg=this.rg,T60=Math.min(16,(.8+E.rev*E.rev*7+(E.kR||0)*6)*len);
     if(this.rk!==T60){this.rk=T60;for(let i=0;i<8;i++)rg[i]=Math.pow(10,-3*this.rl[i]/(sr*T60))}
     for(let i=0;i<n;i++){
       this.dt+=(tg-this.dt)*.0002;this.rm+=1/sr;const wob=Math.sin(this.rm*TAU*.7)*sr*.00012;let j=this.di-this.dt-wob;if(j<0)j+=dm;const j0=j|0,f=j-j0,j1=j0+1>=dm?0:j0+1;
@@ -275,7 +275,7 @@ class Fx{constructor(sr){this.sr=sr;const m=this.dm=Math.ceil(sr*2.2);this.dl=ne
       for(let k=0;k<8;k++){const u=this.ab[k],q=this.ai[k],z=u[q],x=k<4?a:b,w=x+z*-.62;u[q]=w;if(++this.ai[k]>=this.al[k])this.ai[k]=0;if(k<4)a=z+w*.62;else b=z+w*.62}
       let s=0;const X=this.rx;for(let k=0;k<8;k++){const u=this.rb[k],L=u.length,md=k<4?(Math.sin(this.rm*TAU*(.31+k*.13)+k)+1)*12:0;let p=this.ri[k]-this.rl[k]+md;if(p<0)p+=L;const p0=p|0,q=p-p0,y=u[p0]*(1-q)+u[p0+1>=L?0:p0+1]*q;this.rd[k]+=(y-this.rd[k])*.55;X[k]=this.rd[k]*rg[k];s+=X[k]}
       s*=.25;for(let k=0;k<8;k++){const u=this.rb[k];u[this.ri[k]]=(k&1?b:a)*.35+X[k]-s+1e-20;if(++this.ri[k]>=u.length)this.ri[k]=0}
-      O.L[i]+=dL+(X[0]-X[2]+X[4]-X[6])*.7;O.R[i]+=dR+(X[1]-X[3]+X[5]-X[7])*.7}}}
+      /* compresse l'effet seul : la traînée reste longue sans noyer le son */const wl=dL+(X[0]-X[2]+X[4]-X[6])*.7,wr=dR+(X[1]-X[3]+X[5]-X[7])*.7,pw=Math.max(Math.abs(wl),Math.abs(wr));this.we+=(pw-this.we)*(pw>this.we?.004:.00006);const gw=this.we>.13?Math.pow(.13/this.we,.72):1;O.L[i]+=wl*gw;O.R[i]+=wr*gw}}}
 /* Écho à bande d'une voix : le temps glisse, la hauteur avec, et les répétitions peuvent s'emballer sans jamais exploser */
 class Tape{constructor(sr){this.sr=sr;this.N=Math.ceil(sr*1.6);this.b=new Float32Array(this.N);this.i=0;this.t=.3;this.f=0;this.m=0;this.a=this.h=0;this.e=0;this.w=0}
   run(B,n,p,live){const sr=this.sr,N=this.N;if(!p||(!live&&this.e<1e-5))return;const tt=Math.min(1.5,Math.max(.006,p.t)),tf=live?p.f:Math.min(.66,p.f),tm=p.m;if(this.e<1e-5&&live&&this.m<.01)this.t=tt;
@@ -396,12 +396,15 @@ class Tex{
 }
 return class Engine{
   /* rend une boucle comme on l'entend ; deux tours, pour que la réverb se referme sur elle-même */
-  static stem(l,r,x,rv,v,sr){const N=l.length,st=new Strip(sr),fx=new Fx(sr),mk=()=>['L','R','DL','DR','VL','VR'].reduce((o,k)=>(o[k]=new Float64Array(CB),o),{}),B=mk(),O=mk(),a=new Float32Array(N),b=new Float32Array(N);st.x=x;st.s=rv;
+  static pump(a,b,n,p0,sb,k){for(let i=0;i<n;i++){let f=(p0+i)/sb;f-=Math.floor(f);const g=1-k*Math.min(1,f*28)*Math.pow(1-f,1.7);a[i]*=g;b[i]*=g}}
+  static stem(l,r,x,rv,v,sr,pu,sb){const N=l.length,st=new Strip(sr),fx=new Fx(sr),mk=()=>['L','R','DL','DR','VL','VR'].reduce((o,k)=>(o[k]=new Float64Array(CB),o),{}),B=mk(),O=mk(),a=new Float32Array(N),b=new Float32Array(N);st.x=x;st.s=rv;
+    if(pu>0){l=l.slice();r=r.slice();this.pump(l,r,N,0,sb,pu)}
     for(let t=rv>0||x!==.5?0:1;t<2;t++)for(let p=0;p<N;p+=CB){const n=Math.min(CB,N-p);B.VL.fill(0);B.VR.fill(0);for(let i=0;i<n;i++){B.L[i]=l[p+i]*v;B.R[i]=r[p+i]*v}st.run(B.L,B.R,n,x,rv,B.VL,B.VR);O.L.set(B.L);O.R.set(B.R);if(rv>0)fx.run(B,O,n,TRV,1);if(t)for(let i=0;i<n;i++){a[p+i]=O.L[i];b[p+i]=O.R[i]}}
     return[a,b]}
   tracks(n){const O=this.tb,B=this.ts;O.L.fill(0);O.R.fill(0);B.VL.fill(0);B.VR.fill(0);let any=false;
     for(let k=0;k<4;k++){const t=this.T[k],a=this.tl,b=this.tr2;if(!t.b||!this.run){t.m*=.99;if(!t.b)continue;if(!this.run){a.fill(0);b.fill(0)}}
       const live=(t.on&&!this.halt)||(this.rec&&this.rec.i===k);if(this.run){let p=this.pos;for(let i=0;i<n;i++){t.g+=((live?t.v:0)-t.g)*.002;a[i]=t.b[0][p]*t.g;b[i]=t.b[1][p]*t.g;if(++p>=this.len)p=0}}
+      if(this.run&&(t.pu>0||t.pk>.001)){t.pk=(t.pk||0)+((t.pu||0)-(t.pk||0))*.06;this.constructor.pump(a,b,n,this.pos,this.spb(),t.pk)}
       t.st.run(a,b,n,t.f,t.rv,B.VL,B.VR);if(t.rv>0)any=true;let m=0;for(let i=0;i<n;i++){O.L[i]+=a[i];O.R[i]+=b[i];const q=Math.max(Math.abs(a[i]),Math.abs(b[i]));if(q>m)m=q}t.m=Math.max(t.m*.9989,m)}
     if(any)this.tq=this.sr*5;if(this.tq>0){this.tq-=n;this.fxT.run(B,O,n,TRV,1)}}
   spb(){return this.len/((this.lbars||this.bars)*4)}
@@ -476,7 +479,7 @@ return class Engine{
     if(X.c){const f=Math.max(90,Math.min(sr*.4,(p.fc||X.c[0])*up)),G=Math.tan(Math.PI*f/sr),K=1/(X.q||4),sp=X.s||.02,bp=X.t!=='l',z=Z.z,mk=bp?K*(1+(X.q||4)*.35):1;for(let i=0;i<n;i++){Z.g+=(G-Z.g)*sp*.25;const g=Z.g,A=1/(1+g*(g+K));for(let c=0;c<2;c++){const u=c?D.R:D.L,v3=u[i]-z[c*2+1],v1=A*z[c*2]+g*A*v3,v2=z[c*2+1]+g*v1;z[c*2]=2*v1-z[c*2];z[c*2+1]=2*v2-z[c*2+1];u[i]=(bp?v1*mk:v2)}}}}
   atmos(n){const A=this.a,O=this.aa;if(!this.A.length&&this.aqt<=0)return false;for(const k in A)A[k].fill(0);O.L.fill(0);O.R.fill(0);const k=1-Math.exp(-n/this.sr/.7);this.ax+=(this.axt-this.ax)*k;this.ay+=(this.ayt-this.ay)*k;
     if(this.A.length){this.aqt=this.sr*14;this.A=this.A.filter(a=>a.render(A,n))}else this.aqt-=n;
-    for(let i=0;i<n;i++){O.L[i]=A.L[i];O.R[i]=A.R[i];const g=.35+this.rev;A.VL[i]*=g;A.VR[i]*=g;const e=this.sD;A.DL[i]*=e;A.DR[i]*=e}
+    for(let i=0;i<n;i++){O.L[i]=A.L[i];O.R[i]=A.R[i];const g=.35+this.rev+this.kR*1.3,e=this.sD,x=this.xD*.8,y=this.kR*.5;A.VL[i]=A.VL[i]*g+A.L[i]*y;A.VR[i]=A.VR[i]*g+A.R[i]*y;A.DL[i]=A.DL[i]*e+A.L[i]*x;A.DR[i]=A.DR[i]*e+A.R[i]*x;O.L[i]*=this.dw;O.R[i]*=this.dw}
     this.fxA.run(A,O,n,this,1.7);if(this.avol!==1)for(let i=0;i<n;i++){O.L[i]*=this.avol;O.R[i]*=this.avol}return true}
   drums(n){const p=this.pt,D=this.d,O=this.db;let any=p.on;for(const k in D)D[k].fill(0);O.L.fill(0);O.R.fill(0);
     if(p.on&&this.run){let g=0;const la=n+this.sr*.13;while(g++<4&&this.abs+la>this.when(p.nx)){this.step();p.nx++}}
@@ -485,13 +488,13 @@ return class Engine{
     const sK=pm('kick'),sH=pm('hat'),kK=sK==null?1:Math.exp(-1/(.022*Math.pow(26,sK)*this.sr)),kH=sH==null?1:Math.exp(-1/(.009*Math.pow(60,sH)*this.sr));
     for(const h of this.H)if(h.b){any=true;const b=h.b,dk=sK!=null&&/kk$/.test(h.k)?kK:sH!=null&&/[oc]h$/.test(h.k)?kH:dk0;for(let i=0;i<n;i++){if(h.w>0){h.w--;continue}if(h.p>=h.e-1||h.g<.001){h.b=null;break}if(h.c)h.g*=.9984;else if(h.cw&&--h.cw===0)h.c=1;if(h.p>h.pr)h.g*=dk*h.dc;let x;if(h.rt===1&&vr===1&&h.p===(h.p|0))x=b[h.p++]*h.g;else{const q=h.p|0,f=h.p-q;x=(b[q]*(1-f)+b[q+1]*f)*h.g;h.p+=h.rt*vr}if(h.f<1){h.z+=h.f*(x-h.z);x=h.z}if(h.q){h.y+=h.q*(x-h.y);x-=h.y}D.L[i]+=x*h.l;D.R[i]+=x*h.r}}
     if(this.X.length){const sb=this.spb();this.X=this.X.filter(t=>t.render(D.L,D.R,n,p.sf,sb,this.abs)||(p.on&&p.s&&p.s.some(l=>l[5]===t.o)));any=true}
-    if(any)p.q=this.sr*6;else if(p.q<=0)return false;else p.q-=n;
+    if(any)p.q=this.sr*14;else if(p.q<=0)return false;else p.q-=n;
     const ds=p.fx&&p.fx.d||.1,gk=(p.g||1)*.62*(this.sets?({A:1.45,B:1.25,C:1.05,D:1.15,E:1.4,F:.95,G:1.3,H:1.4,I:.9,J:1.25,K:1.2,L:1.3,M:1.25,N:1,O:1,P:1,S:1,T:1})[this.kn||p.k]||1:1);p.sy+=(p.y-p.sy)*.02;if(p.fx)this.twist(D,n,p);if(p.vy)this.vin(D,n,p,pm('vinyle'));if(p.pl)this.play(D,n,p,pm);const jd=pm('dub'),jr=pm('piece'),dS=jd==null?ds:.03+jd*jd*1.5,rS=jr==null?.2:.04+jr*jr*1.5,dry=jr==null?1:1-.5*jr*jr,y=p.fx?.5:p.sf,lp=y<.42?250*Math.pow(72,y/.42):18000,hp=p.fx?p.fx.lo||110:y>.58?25*Math.pow(150,(y-.58)/.42):25,z=p.z,K=1.1;
     for(const[f,o,hi]of[[lp,0,0],[hp,4,1]]){const g=Math.tan(Math.PI*Math.min(.42,f/this.sr)),A=1/(1+g*(g+K));for(let c=0;c<2;c++){const u=c?D.R:D.L,q=o+c*2;for(let i=0;i<n;i++){const x=u[i],v3=x-z[q+1],v1=A*z[q]+g*A*v3,v2=z[q+1]+g*v1;z[q]=2*v1-z[q];z[q+1]=2*v2-z[q+1];u[i]=hi?x-K*v1-v2:v2}}}
-    for(let i=0;i<n;i++){const l=th(D.L[i]*gk)*this.dvol,r=th(D.R[i]*gk)*this.dvol;O.L[i]=l*dry;O.R[i]=r*dry;const eD=jd==null?this.sD:Math.max(.7,this.sD),eR=jr==null?this.sR:Math.max(.7,this.sR);D.DL[i]=l*dS*eD;D.DR[i]=r*dS*eD;D.VL[i]=l*rS*eR;D.VR[i]=r*rS*eR}
+    for(let i=0;i<n;i++){const dW=1-.25*this.kR,l=th(D.L[i]*gk)*this.dvol,r=th(D.R[i]*gk)*this.dvol;O.L[i]=l*dry*dW;O.R[i]=r*dry*dW;this.lx+=.026*(l-this.lx);this.ly+=.026*(r-this.ly);const hl=l-this.lx,hr=r-this.ly;const eD=jd==null?this.sD:Math.max(.7,this.sD),eR=jr==null?this.sR:Math.max(.7,this.sR);const a=dS*eD+this.xD*.85,b=rS*eR+this.xR*1.8;D.DL[i]=hl*a;D.DR[i]=hr*a;D.VL[i]=hl*b;D.VR[i]=hr*b}
     this.fxD.run(D,O,n,this,.4);return true}
 
-  constructor(sr,post){this.sr=sr;this.post=post;this.bpm=120;this.gate=0;this.echo=.4;this.rev=.4;this.sD=1;this.sR=1;this.root=0;this.scale=[0,3,5,7,10];this.free=false;this.range=2;this.bars=2;this.click=false;this.master=1;
+  constructor(sr,post){this.sr=sr;this.post=post;this.bpm=120;this.gate=0;this.echo=.4;this.rev=.4;this.sD=1;this.sR=1;this.xD=this.xR=this.kE=this.kR=0;this.dw=1;this.lx=this.ly=0;this.root=0;this.scale=[0,3,5,7,10];this.free=false;this.range=2;this.bars=2;this.click=false;this.master=1;
     this.V=[new Voice(this),new Voice(this),new Voice(this),new Voice(this)];
     const mk=()=>['L','R','DL','DR','VL','VR'].reduce((o,k)=>(o[k]=new Float64Array(CB),o),{});this.b=mk();this.vb=mk();this.d=mk();this.db=mk();
     this.fxV=new Fx(sr);this.fxD=new Fx(sr);this.tp=new Tape(sr);this.ep=null;this.mx=this.my=0;this.mxt=this.myt=0;this.fix=null;this.mod='wob';this.pump=0;this.swing=.35;this.evo=.5;this.dvol=1;this.abs=0;
@@ -538,7 +541,7 @@ return class Engine{
     case'recstop':if(this.arm!=null){this.arm=null;this.ci=null;this.idle()}else if(this.rec)this.endRec();break;
     case'mute':if(T.b)T.on=!T.on;break;
     case'vol':T.v=m.v;break;
-    case'strip':if(m.f!=null)T.f=m.f;if(m.r!=null)T.rv=m.r;break;
+    case'strip':if(m.f!=null)T.f=m.f;if(m.r!=null)T.rv=m.r;if(m.p!=null)T.pu=m.p;break;
     case'clear':if(this.rec&&this.rec.i===m.i)this.rec=null;if(T.b)T.old={b:T.b,u:T.u};T.b=null;T.on=false;T.u=null;T.g=0;if(!this.has()){this.setLen();this.idle()}break;
     case'back':if(T.old&&!T.b&&T.old.b[0].length===this.len){T.b=T.old.b;T.u=T.old.u;T.old=null;T.on=true;this.go()}break;
     case'undo':if(this.rec&&this.rec.i===m.i)this.rec=null;if(T.u){const b=T.b;T.b=T.u;T.u=b}break;
@@ -550,14 +553,14 @@ return class Engine{
   process(oL,oR){for(let o=0;o<oL.length;o+=CB)this.blk(oL,oR,o,Math.min(CB,oL.length-o));
     this.rep+=oL.length;if(this.rep>this.sr/30){this.rep=0;this.post({t:'st',ph:this.run?this.pos/this.len:0,tr:this.T.map(t=>t.b?(t.on?1:2):0),un:this.T.map(t=>!!t.u),arm:this.arm,rec:this.rec?this.rec.i:null,cd:this.ci!=null?Math.max(1,Math.ceil((this.ci-this.abs)/this.spb()-.02)):0,run:this.run&&!this.halt,halt:this.halt,mt:this.T.map(t=>t.m),mp:this.mp,ma:this.ma,pon:this.pt.on,aon:this.A.some(a=>a.on),sp:this.pt.on?Math.floor(this.abs/(this.spb()/4))%16:-1,pv:this.pv.slice(),ho:this.V.some(v=>v.held)})}}
   blk(oL,oR,o,n){const B=this.b,sr=this.sr;for(const k in B)B[k].fill(0);
-    this.sD=this.echo*2;this.sR=this.rev*2;
+    const kE=Math.max(0,(this.echo-.4)/.6),kR=Math.max(0,(this.rev-.4)/.6),q2=v=>Math.pow(Math.max(0,(v-.1)/.9),2);this.sD=this.echo*2+kE*kE*1.6;this.sR=this.rev*2+kR*kR*1.6;this.xD=q2(this.echo)*.75;this.xR=q2(this.rev)*.8;this.kE=kE*kE;this.kR=kR*kR;this.dw=1-.4*this.kR-.12*this.kE;
     if(this.gate){const per=60/this.bpm*sr/this.gate;const base=this.run?this.pos:this.tick;const f=base/per-Math.floor(base/per),on=f<.55;if(on&&(!this.gs||f<this.gp)){for(const v of this.V)if(v.act||v.held)if(v.held){v.act=true;if(v.t>.002)v.trig()}}for(const v of this.V)v.open=on;this.gs=on;this.gp=f}else for(const v of this.V)v.open=true;
     this.tick+=n;
     if(this.stopIn>0&&(this.stopIn-=n)<=0)this.idle();
     if(this.ci!=null&&this.arm!=null&&this.abs+n>this.ci){this.ci=null;this.begin()}
     for(const v of this.V)if(v.act)v.render(B.L,B.R,B.DL,B.DR,B.VL,B.VR,0,n);
     {const live=this.V.some(v=>v.held&&v.act&&v.P[I.em]>0);if(this.ep)this.tp.run(B,n,this.ep,live)}{const k=1-Math.exp(-n/sr/.05);this.mx+=(this.mxt-this.mx)*k;this.my+=(this.myt-this.my)*k}
-    const VB=this.vb,DB=this.db;VB.L.set(B.L);VB.R.set(B.R);this.fxV.run(B,VB,n,this,1);
+    const VB=this.vb,DB=this.db;for(let i=0;i<n;i++){VB.L[i]=B.L[i]*this.dw;VB.R[i]=B.R[i]*this.dw}this.fxV.run(B,VB,n,this,1);
     const pat=this.drums(n),atm=this.atmos(n),AB=this.aa,TB=this.tb;this.tracks(n);
     /* pompe : le son vivant s'efface sur chaque temps */
     const sb=this.spb(),bp0=this.run?this.abs:this.tick;
@@ -984,7 +987,7 @@ const SOUNDS=Object.entries(BANK).flatMap(([c,l])=>l.map(([n,p,ay,ax])=>({n,c,ay
 const SCALES=[['Penta min.',[0,3,5,7,10]],['Penta maj.',[0,2,4,7,9]],['Mineure',[0,2,3,5,7,8,10]],['Majeure',[0,2,4,5,7,9,11]],['Dorien',[0,2,3,5,7,9,10]],['Phrygien',[0,1,3,5,7,8,10]],['Blues',[0,3,5,6,7,10]],['Chromatique',[0,1,2,3,4,5,6,7,8,9,10,11]],['Libre',[0,2,3,5,7,8,10]]];
 const MODS=[['wob','Wobble du filtre','Wobble'],['hach','Hachage rythmique','Hachage'],['vib','Vibrato','Vibrato'],['gros','Largeur et désaccord','Largeur'],['res','Résonance','Résonance'],['harm','Harmoniques','Harmoniques'],['crush','Lo-fi','Lo-fi']];
 const NOTES=['Do','Do♯','Ré','Mi♭','Mi','Fa','Fa♯','Sol','La♭','La','Si♭','Si'];
-const S={bpm:120,snd:0,key:0,scale:2,gate:0,echo:.4,rev:.4,bars:2,range:2,fav:[],cd:true,tn:['','','',''],tv:[.9,.9,.9,.9],tf:[.5,.5,.5,.5],tr:[0,0,0,0],xf:1,rec:[],inFav:false,tab:0,fix:null,mod:'wob',pump:0,swing:.35,evo:.5,dvol:1,kit:'',nk:false,hold:false,holdD:true,holdA:true,avol:1};
+const S={bpm:120,snd:0,key:0,scale:2,gate:0,echo:.4,rev:.4,bars:2,range:2,fav:[],cd:true,tn:['','','',''],tv:[.9,.9,.9,.9],tf:[.5,.5,.5,.5],tr:[0,0,0,0],tp:[0,0,0,0],xf:1,rec:[],inFav:false,tab:0,fix:null,mod:'wob',pump:0,swing:.35,evo:.5,dvol:1,kit:'',nk:false,hold:false,holdD:true,holdA:true,avol:1};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const CATA=[["Batteries", "dr", "Des beats complets, kick compris", [["Boîtes à rythmes", ["909 de New York", "909 du New Jersey", "707 de Chicago", "Jackin 909", "LinnDrum disco", "LinnDrum funk", "CR-78 feutrée", "808 deep", "808 électro", "Rhythm King lente", "2-step londonien", "Filtrée pompée", "Batteur de house", "Broken beat"]], ["Disco et funk", ["Disco studio 76", "Philly soul", "Funk serré", "Second line", "Breakbeat cassette"]], ["House et garage", ["House classique", "Chicago", "House aux balais", "Garage à deux temps", "Lo-fi house", "Petite boîte", "808 profonde", "Minimale"]], ["French touch", ["French touch", "Disco filtrée", "Boucle usée", "Électro saturée"]], ["Gospel et afro", ["Gospel en montée", "Afro"]]]], ["Tops", "gr", "À poser sur ta batterie", [["House 90", ["Top new-yorkais", "Top du New Jersey", "Top jazzy en direct", "Top de sous-sol", "Top gospel de club", "Top E-mu"]], ["Garage", ["Top UK garage", "Top 2-step", "Top garage de Newark", "Top speed garage", "Top organique 2-step"]], ["Chicago", ["Top 707 de Chicago", "Top jackin", "Top acide brut", "Top swing de Chicago", "Top Linn électrique"]], ["Deep house", ["Top deep 808", "Top CR-78 feutré", "Top balais profonds", "Top poussière", "Top Rhythm King"]], ["French touch", ["Top filtré pompé", "Top phaser", "Top disco découpé", "Top saturé", "Top loop de disque"]], ["Disco et percus", ["Top disco club", "Top percus de rue", "Top Philadelphie", "Top latin de salon"]], ["Breaks vinyle", ["Balais de jazz", "Ghosts de funk", "Break de soul", "Break de funk", "Percus de loft", "Latin jazz", "Samba poussiéreuse"]], ["Analogique et bizarre", ["Monotron en transe", "Wah qui gratte", "Ronron", "Vapeur funk", "Gros moteur", "Tambour de feutre", "Poussière qui danse", "Respiration du club", "Usine à funk", "Ressort malade", "Scratch mécanique", "Marteau-piqueur"]]]], ["Notes", "no", "Toujours calé sur ta gamme", [["Accords", ["Stab mineur 9", "Piano house", "Orgue gospel", "Rhodes électrique", "Stab dub techno", "Accord filtré", "Cuivres disco", "Hoover", "Arpège house"]], ["Basses", ["Basse acide", "Basse disco", "Basse garage", "Basse en caoutchouc", "Sub"]], ["Leads", ["Lead filé", "Lead déchiré", "Lead talkbox", "Marimba", "Arpège acide"]], ["Nappes", ["Chœur", "Cathédrale", "Cordes disco", "Marée", "Moteur céleste", "Verre"]]]], ["FX", "fx", "Pour ponctuer, lancer ou casser un passage", [["Bruit blanc", ["Bruit blanc filtré", "Bruit blanc aigu", "Bruit pompé", "Bruit découpé", "Montée blanche", "Chute blanche", "Coup de bruit", "Avion en phase", "Bruit 8 bits", "Bruit en écho", "Vague de club", "Vent stéréo"]], ["Effets fous", ["Bip pur", "Sirène disco", "Balayage stéréo", "Hélico stéréo", "Résonance folle", "Drone en feedback", "Synchro folle", "Métal hurlant", "Impulsions", "Coup d’orchestre", "Monte ou descend", "Voix de démon"]], ["Lasers et sirènes", ["Pistolet laser", "Sirène dub", "Rafale", "Soucoupe", "Laser liquide", "Corne de brume dub", "Sabre", "Tir en éventail"]], ["Montées", ["Vague de bruit", "Décollage", "Sirène de club", "Bruit haché", "Cymbale à l’envers", "Aspiration"]], ["Chutes et impacts", ["Chute libre", "Descente dub", "Impact", "Boum grave"]], ["Glitch", ["Robot", "Insecte", "Court-circuit", "Bulles", "Pixel", "Console en panne", "Alien", "Disque rayé", "Étincelles"]]]], ["Ambiances", "am", "Un fond sonore qui ne boucle jamais", [["Épuré", ["Souffle propre", "Nappe de soie", "Drone chaud", "Halo pur", "Étoiles", "Vague blanche", "Machine qui dort", "Signal lointain"]], ["Vinyle et bande", ["Diamant posé", "Galette usée", "Poussière épaisse", "Disque sous l’eau", "Cassette vierge", "Walkman fatigué", "Entre deux stations"]], ["Lieux", ["Bar plein", "Derrière le mur", "Fenêtre ouverte", "Rue mouillée", "Toit la nuit", "Retour d’after"]], ["Nature", ["Averse sur le toit", "Orage qui s’éloigne", "Plage de fin de journée", "Sous-bois au matin", "Nuit d’été", "Au coin du feu"]], ["Planant", ["Cathédrale vide", "Archets gelés", "Orbite", "Métal qui respire", "Cloches lointaines"]]]]],NOUV=["Boîtes à rythmes", "House 90", "Garage", "Chicago", "Deep house", "French touch", "Disco et percus"];
 {const at=new Map();let k=0;CATA.forEach(([c,,,f],g)=>f.forEach(([sc,l])=>l.forEach(n=>at.set(n,[g,sc,k++]))));for(const s of SOUNDS){const a=at.get(s.n);s.g=a?a[0]:-1;s.sc=a?a[1]:'';s.o=a?a[2]:1e4}
@@ -1061,7 +1064,7 @@ async function give(files,base){const inC=window.claude&&claude.use,one=files.le
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3e4)}
 /* pistes : rendu hors du moteur, pour ne pas faire craquer le son en cours */
 const EngineC=makeEngine(),tag=()=>S.bpm+' bpm';
-const render=(l,r,i)=>+$('xf').value?EngineC.stem(l,r,S.tf[i],S.tr[i],S.tv[i]/.9,ctx.sampleRate):[l,r];
+const render=(l,r,i)=>+$('xf').value?EngineC.stem(l,r,S.tf[i],S.tr[i],S.tv[i]/.9,ctx.sampleRate,S.tp[i],l.length/Math.max(1,Math.round(l.length*S.bpm/60/ctx.sampleRate))):[l,r];
 const trackName=i=>clean((i+1)+' '+(S.tn[i]||'Boucle').slice(0,60)+' '+tag())+'.wav';
 let want=null;
 async function stems(){const ids=st.tr.map((t,i)=>t?i:-1).filter(i=>i>=0);if(!ids.length)return toast('Aucune piste à exporter');if(want)return;$('stems').textContent='Préparation…';$('stems').disabled=true;const out=[];
@@ -1164,15 +1167,15 @@ let pend='';
 const TR=[...document.querySelectorAll('.tr')];
 TR.forEach((b,i)=>b.onclick=()=>{if(!ctx)return toast('Allume d’abord le pad');if(st.arm===i||st.rec===i)send({t:'recstop'});else if(st.arm!=null||st.rec!=null)return;else if(!st.tr[i])arm(i);else if(st.halt)send({t:'play',i});else send({t:'mute',i})});
 const meter='<span class="vu"><i></i></span>';
-$('ml').innerHTML=[0,1,2,3].map(i=>`<div class="ml v"><b>${i+1}</b><span class="nm" id="n${i}"></span>${meter}<p class="k"><label>Volume<input type="range" id="v${i}" min="0" max="1.4" step=".01" value="${S.tv[i]}"></label><label>Filtre<input type="range" id="f${i}" min="0" max="1" step=".01" value="${S.tf[i]}"></label><label>Réverb<input type="range" id="r${i}" min="0" max="1" step=".01" value="${S.tr[i]}"></label></p><div><button data-a="over" data-i="${i}">Superposer</button><button data-a="undo" data-i="${i}">Annuler</button><button data-a="clear" data-i="${i}">Effacer</button><button data-a="dump" data-i="${i}">WAV</button></div></div>`).join('');
+$('ml').innerHTML=[0,1,2,3].map(i=>`<div class="ml v"><b>${i+1}</b><span class="nm" id="n${i}"></span>${meter}<p class="k"><label>Volume<input type="range" id="v${i}" min="0" max="1.4" step=".01" value="${S.tv[i]}"></label><label>Filtre<input type="range" id="f${i}" min="0" max="1" step=".01" value="${S.tf[i]}"></label><label>Réverb<input type="range" id="r${i}" min="0" max="1" step=".01" value="${S.tr[i]}"></label><label>Pompe<input type="range" id="q${i}" min="0" max="1" step=".01" value="${S.tp[i]}"></label></p><div><button data-a="over" data-i="${i}">Superposer</button><button data-a="undo" data-i="${i}">Annuler</button><button data-a="clear" data-i="${i}">Effacer</button><button data-a="dump" data-i="${i}">WAV</button></div></div>`).join('');
 const VU=[...document.querySelectorAll('.vu i')],vu=(e,v)=>{const d=v>1e-4?Math.max(0,Math.min(1,(20*Math.log10(v)+48)/51)):0;e.style.transform=`scaleX(${1-d})`};
 const names=()=>{for(let i=0;i<4;i++){const e=$('n'+i),t=st.tr[i]||st.rec===i?S.tn[i]||'Boucle':'Vide';if(e.textContent!==t)e.textContent=t;const vide=!(st.tr[i]||st.rec===i);e.classList.toggle('e',vide);e.parentNode.classList.toggle('v',vide)}};
-const strip=i=>{send({t:'vol',i,v:S.tv[i]});send({t:'strip',i,f:S.tf[i],r:S.tr[i]})};
-$('ml').oninput=e=>{const k=e.target.id[0],i=+e.target.id[1];let v=+e.target.value;if(k==='f'&&Math.abs(v-.5)<.035){v=.5;e.target.value=v}S[{v:'tv',f:'tf',r:'tr'}[k]][i]=v;strip(i);save()};
-const flat=i=>{S.tv[i]=.9;S.tf[i]=.5;S.tr[i]=0;$('v'+i).value=.9;$('f'+i).value=.5;$('r'+i).value=0;strip(i);save()};
+const strip=i=>{send({t:'vol',i,v:S.tv[i]});send({t:'strip',i,f:S.tf[i],r:S.tr[i],p:S.tp[i]})};
+$('ml').oninput=e=>{const k=e.target.id[0],i=+e.target.id[1];let v=+e.target.value;if(k==='f'&&Math.abs(v-.5)<.035){v=.5;e.target.value=v}S[{v:'tv',f:'tf',r:'tr',q:'tp'}[k]][i]=v;strip(i);save()};
+const flat=i=>{S.tv[i]=.9;S.tf[i]=.5;S.tr[i]=0;S.tp[i]=0;$('q'+i).value=0;$('v'+i).value=.9;$('f'+i).value=.5;$('r'+i).value=0;strip(i);save()};
 /* efface la boucle et remet la piste à zéro ; reste récupérable 5 secondes */
-function wipe(i){const k=[S.tn[i],S.tv[i],S.tf[i],S.tr[i]],bars=S.bars,bp=S.bpm;send({t:'clear',i});flat(i);S.tn[i]='';save();idb(o=>o.delete(i));
-  toast('Piste '+(i+1)+' effacée','Rétablir',()=>{if(st.tr[i])return toast('La piste est déjà réutilisée');if(!locked()&&(S.bars!==bars||S.bpm!==bp)){S.bars=bars;$('bars').value=bars;S.bpm=bp;$('tap').textContent=$('tb').textContent=bp+' bpm';push()}send({t:'back',i});[S.tn[i],S.tv[i],S.tf[i],S.tr[i]]=k;$('v'+i).value=k[1];$('f'+i).value=k[2];$('r'+i).value=k[3];strip(i);save();tidy(i)})}
+function wipe(i){const k=[S.tn[i],S.tv[i],S.tf[i],S.tr[i],S.tp[i]],bars=S.bars,bp=S.bpm;send({t:'clear',i});flat(i);S.tn[i]='';save();idb(o=>o.delete(i));
+  toast('Piste '+(i+1)+' effacée','Rétablir',()=>{if(st.tr[i])return toast('La piste est déjà réutilisée');if(!locked()&&(S.bars!==bars||S.bpm!==bp)){S.bars=bars;$('bars').value=bars;S.bpm=bp;$('tap').textContent=$('tb').textContent=bp+' bpm';push()}send({t:'back',i});[S.tn[i],S.tv[i],S.tf[i],S.tr[i],S.tp[i]]=k;$('q'+i).value=k[4];$('v'+i).value=k[1];$('f'+i).value=k[2];$('r'+i).value=k[3];strip(i);save();tidy(i)})}
 /* appui long sur une piste : la jauge se remplit, puis la piste s'efface */
 TR.forEach((b,i)=>{let h=0,x=0,y=0,done=false;const end=()=>{clearTimeout(h);h=0;b.classList.remove('del')};
   b.addEventListener('pointerdown',e=>{done=false;if(!st.tr[i]&&st.rec!==i)return;x=e.clientX;y=e.clientY;b.classList.add('del');h=setTimeout(()=>{done=true;end();wipe(i)},850)});
@@ -1187,10 +1190,10 @@ function paint(){if(wasRec==null&&st.rec!=null){const i=st.rec,n=cur.n||pend,o=w
 
 /* la valeur suit le doigt au-dessus de chaque curseur */
 const dB=(v,z)=>v<.005?'−∞ dB':(d=>(d>.05?'+':d<-.05?'−':'')+Math.abs(d).toFixed(1).replace('.',',')+' dB')(20*Math.log10(v/z)),pc=v=>Math.round(v*100)+' %';
-const FMT={swing:v=>Math.round(50+v*33)+' %',echo:pc,rev:v=>pc(v)+' · '+(.8+v*v*7).toFixed(1).replace('.',',')+' s',pump:pc,dvol:v=>dB(v,1),avol:v=>dB(v,1)};
+const FMT={swing:v=>Math.round(50+v*33)+' %',echo:pc,rev:v=>pc(v)+' · '+(.8+v*v*7+6*Math.max(0,(v-.4)/.6)**2).toFixed(1).replace('.',',')+' s',pump:pc,dvol:v=>dB(v,1),avol:v=>dB(v,1)};
 const hz=v=>{const u=v-.5;if(Math.abs(u)<.035)return'Neutre';const f=u<0?18000*Math.pow(110/18000,-u*2):20*Math.pow(350,u*2);return(u<0?'Coupe aigus ':'Coupe graves ')+(f>=1000?(f/1000).toFixed(1).replace('.',',')+' kHz':Math.round(f)+' Hz')};
 const bub=document.createElement('output');bub.id='bub';let bt;
-const bubble=e=>{const i=e.target;if(i.type!=='range')return;const f=FMT[i.id]||(/^f\d/.test(i.id)?hz:/^r\d/.test(i.id)?pc:v=>dB(v,.9)),v=+i.value,b=i.getBoundingClientRect(),q=(v-i.min)/(i.max-i.min),home=i.closest('dialog')||document.body;if(bub.parentNode!==home)home.append(bub);bub.textContent=f(v);bub.className='s';const w=bub.offsetWidth/2,x=b.left+14+q*(b.width-28);bub.style.left=Math.max(w+6,Math.min(innerWidth-w-6,x))+'px';bub.style.top=b.top-26+'px';clearTimeout(bt);bt=setTimeout(()=>bub.className='',1100)};
+const bubble=e=>{const i=e.target;if(i.type!=='range')return;const f=FMT[i.id]||(/^f\d/.test(i.id)?hz:/^[rq]\d/.test(i.id)?pc:v=>dB(v,.9)),v=+i.value,b=i.getBoundingClientRect(),q=(v-i.min)/(i.max-i.min),home=i.closest('dialog')||document.body;if(bub.parentNode!==home)home.append(bub);bub.textContent=f(v);bub.className='s';const w=bub.offsetWidth/2,x=b.left+14+q*(b.width-28);bub.style.left=Math.max(w+6,Math.min(innerWidth-w-6,x))+'px';bub.style.top=b.top-26+'px';clearTimeout(bt);bt=setTimeout(()=>bub.className='',1100)};
 for(const t of['input','pointerdown'])document.addEventListener(t,e=>{if(e.target.type==='range')requestAnimationFrame(()=>bubble(e))});
 const fitOn=()=>{const b=document.querySelector('#on b');if(!b)return;b.style.fontSize='100px';const q=document.createRange();q.selectNode(b.firstChild);const w=q.getBoundingClientRect().width;b.style.fontSize=w?Math.min(innerWidth*.92/w*100,innerHeight<520?innerHeight*.26:300)+'px':''};
 fitOn();document.fonts&&document.fonts.ready.then(fitOn);document.fonts&&document.fonts.addEventListener&&document.fonts.addEventListener('loadingdone',fitOn);addEventListener('resize',fitOn);
