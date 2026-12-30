@@ -160,7 +160,7 @@ let drumsIn;const drumsUp=new Promise(ok=>{drumsIn=ok});
 /* ---------- Moteur audio : tourne dans un AudioWorklet, sans aucun sample ---------- */
 function makeEngine(){
 const TAU=Math.PI*2,CB=16,RN=1<<20;
-const D={w1:2,w2:0,uni:1,det:12,r2:1,l1:1,l2:0,pw:.5,fm:0,fd:0,ring:0,sync:0,ns:0,p:60,cut:18000,res:.1,ft:0,vow:0,drv:1,ea:0,ed:.3,pe:0,pd:.1,lr:5,lw:0,lp:0,lc:0,la:0,lq:0,vd:0,rb:0,rp:0,rc:0,rl:0,rn:0,a:.002,d:0,r:.15,cr:0,cb:0,cf:.9,ct:0,gl:.012,dl:.25,rv:.25,vol:.5,wid:.6,note:0,oct:0,kt:0,ar:0,su:0,ls:0,vm:1,em:0,ef:.4,et:.3,eb:0,pn:0,pr:0};
+const D={w1:2,w2:0,uni:1,det:12,r2:1,l1:1,l2:0,pw:.5,fm:0,fd:0,ring:0,sync:0,ns:0,p:60,cut:18000,res:.1,ft:0,vow:0,drv:1,ea:0,ed:.3,pe:0,pd:.1,lr:5,lw:0,lp:0,lc:0,la:0,lq:0,vd:0,rb:0,rp:0,rc:0,rl:0,rn:0,a:.002,d:0,r:.15,cr:0,cb:0,cf:.9,ct:0,gl:.012,dl:.25,rv:.25,vol:.5,wid:.6,note:0,oct:0,kt:0,ar:0,su:0,ls:0,vm:1,em:0,ef:.4,et:.3,eb:0,pn:0,pr:0,hp:0,br:0,ex:0};
 const K=Object.keys(D),I={};K.forEach((k,i)=>I[k]=i);
 const th=x=>x>3?1:x<-3?-1:x*(27+x*x)/(27+9*x*x);
 const blep=(t,dt)=>{if(t<dt){t/=dt;return t+t-t*t-1}if(t>1-dt){t=(t-1)/dt;return t*t+t+t+1}return 0};
@@ -178,7 +178,7 @@ const kdOn=P=>P[I.d]>0;
 const hsh=(a,b)=>{const q=Math.sin((a+1)*12.9898+(b+1)*78.233)*43758.5453;return q-Math.floor(q)};
 class Voice{
   constructor(e){this.e=e;this.id=null;this.act=false;this.P=new Float64Array(K.length);this.ph=new Float64Array(28);this.fr=new Float64Array(28);this.pl=new Float64Array(28);this.pr=new Float64Array(28);this.p2=new Float64Array(6);this.f2=new Float64Array(6);
-    this.z=new Float64Array(16);this.hl=new Half;this.hr=new Half;this.cl=new Float32Array(4096);this.crr=new Float32Array(4096);this.n=new Float64Array(6)}
+    this.z=new Float64Array(28);this.hl=new Half;this.hr=new Half;this.cl=new Float32Array(4096);this.crr=new Float32Array(4096);this.n=new Float64Array(6)}
   start(prog,id,x,y){const fresh=!this.act;this.pg=prog;this.id=id;this.tx=this.x=x;this.ty=this.y=y;this.act=true;this.held=true;this.t=0;this.sd=Math.random()*6.28;this.first=true;this.ax=-1;this.ln=null;this.lt=0;this.lx=null;this.ox=x;this.oy=y;this.sv=this.sw=0;this.gz=null;
     if(fresh){this.env=0;this.z.fill(0);this.cl.fill(0);this.crr.fill(0);for(let i=0;i<28;i++)this.ph[i]=Math.random();if(prog.b[I.uni]<2)this.ph[0]=0;this.p2.fill(0);this.cp=0;this.hL=this.hR=0;this.ci=0;this.dl1=this.dl2=0;this.lph=0;this.sh=0}
     this.trig()}
@@ -191,7 +191,7 @@ class Voice{
     /* sources : x, y, v vitesse du doigt, w vitesse signée, a et b deuxième doigt, 4 quatre coins, ou une table de valeurs */
     P.set(g.b);for(const m of g.m){const a=m.a,v=a==='x'?this.x:a==='y'?this.y:a==='v'?this.sv:a==='w'?.5+.5*this.sw:a==='a'?E.mx:a==='b'?E.my:0;
       if(m.tb){const t=m.tb;if(a==='4'){const x=this.x,y=this.y,q=m.e?Math.log:z=>z,z=(q(t[0])*(1-x)+q(t[1])*x)*(1-y)+(q(t[2])*(1-x)+q(t[3])*x)*y;P[m.i]=m.e?Math.exp(z):z}else P[m.i]=t[Math.min(t.length-1,v*t.length|0)];continue}
-      P[m.i]=m.e?m.lo*Math.pow(m.hi/m.lo,v):m.lo+(m.hi-m.lo)*v}
+      {const u=m.c?Math.pow(Math.max(0,v),m.c):v;P[m.i]=m.e?m.lo*Math.pow(m.hi/m.lo,u):m.lo+(m.hi-m.lo)*u}}
     /* intensité : profondeur du hachage, du wobble ou de la variation de hauteur ; à fond, plus sec et le filtre plonge */
     let du=.5;if(g.dq){const q=E.dk,u=Math.max(0,q-1);P[I.la]=Math.min(1,P[I.la]*q);P[I.lc]=P[I.lc]*Math.min(q,1.5)+(P[I.la]>0?u*2.4:0);P[I.lp]*=1+(q-1)*(q>1?.7:1);du=.5-u*.4}
     const dt=n/sr;
@@ -240,6 +240,7 @@ class Voice{
     const su=P[I.su],w1=P[I.w1]|0,w2=P[I.w2]|0,pw=P[I.pw],fm=P[I.fm]*(P[I.fd]>0?this.fe:1)/TAU,ring=P[I.ring],sync=P[I.sync],l1=P[I.l1]*on,l2=P[I.l2]*o2,ns=P[I.ns]*(1+P[I.rn]*ramp)*(ft===1?Math.min(3.2,Math.max(.8,Math.pow(3500/cut,.42))):P[I.l1]===0&&ft===0?Math.min(3.4,Math.max(.72,Math.pow(6000/cut,.36))):P[I.l1]===0&&ft===2?Math.min(2.2,Math.max(.8,Math.pow(cut/2500,.3))):1),drv=P[I.drv],id=1/Math.pow(drv,.6);
     if(P[I.pr]>0)this.pq=(this.pq||0)+P[I.pr]*dt;const pnv=P[I.pr]>0?.92*Math.sin(TAU*(this.pq%1)):P[I.pn],pnl=Math.cos((pnv+1)*Math.PI/4)*1.414,pnr=Math.sin((pnv+1)*Math.PI/4)*1.414;const Z=this.z,crInc=P[I.cr]>0?P[I.cr]/sr:0,comb=P[I.cb],cfb=P[I.cf],vol=P[I.vol]*P[I.vm],v0=this.vz||vol,vi=(vol-v0)/n,dls=P[I.dl]*E.sD+E.xD,rvs=P[I.rv]*E.sR+E.xR;
     const clen=comb>0?Math.min(4000,Math.max(8,sr/(440*Math.pow(2,(this.n[0]+P[I.ct]-69)/12)))):0;
+    const br=P[I.br],ex=P[I.ex],cS=1-Math.exp(-TAU*3200/(2*sr)),hpc=P[I.hp]>0?1-Math.exp(-TAU*P[I.hp]/sr):0;
     this.first=false;let env=this.env,st=this.st;const pcn=nc/nn;
     for(let i=0;i<n;i++){let a0=0,b0=0,a1=0,b1=0;
       for(let h=0;h<2;h++){let l=0,r=0,mod=0,c=0;
@@ -256,12 +257,16 @@ class Voice{
         else{const A=1/(1+gg*(gg+q)),B=gg*A;
           let v3=l-Z[1],v1=A*Z[0]+B*v3,v2=Z[1]+gg*v1;Z[0]=3*th((2*v1-Z[0])/3);Z[1]=2*v2-Z[1];l=ft===0?v2:ft===1?v1*q*1.5:l-q*v1-v2;
           v3=r-Z[3];v1=A*Z[2]+B*v3;v2=Z[3]+gg*v1;Z[2]=3*th((2*v1-Z[2])/3);Z[3]=2*v2-Z[3];r=ft===0?v2:ft===1?v1*q*1.5:r-q*v1-v2}
+        /* brillance : étagère d'aigus, plus des harmoniques neuves pour les sons trop purs */
+        if(br>0){Z[14]+=(l-Z[14])*cS;Z[15]+=(r-Z[15])*cS;l+=(l-Z[14])*br;r+=(r-Z[15])*br}
+        if(ex>0){let u=Math.sin(l*9)*ex;Z[16]+=(u-Z[16])*cS;u-=Z[16];Z[17]+=(u-Z[17])*cS;l+=u-Z[17];u=Math.sin(r*9)*ex;Z[18]+=(u-Z[18])*cS;u-=Z[18];Z[19]+=(u-Z[19])*cS;r+=u-Z[19]}
         if(!gate)env-=env*kr;else if(st===1){env+=(1.15-env)*ka;if(env>=1){env=1;st=2}}else if(kd)env+=(su-env)*kd;
         l*=env;r*=env;if(h){a1=l;b1=r}else{a0=l;b0=r}}
       let l=this.hl.run(a1,a0),r=this.hr.run(b1,b0);this.am+=ami;l*=this.am;r*=this.am;
       if(crInc){this.cp+=crInc;if(this.cp>=1){this.cp-=Math.floor(this.cp);this.hL=Math.round(l*24)/24;this.hR=Math.round(r*24)/24}l=this.hL;r=this.hR}
       if(comb>0){let j=this.ci-clen;if(j<0)j+=4096;const j0=j|0,fr=j-j0,j1=(j0+1)&4095;const x1=this.cl[j0]*(1-fr)+this.cl[j1]*fr,x2=this.crr[j0]*(1-fr)+this.crr[j1]*fr;
         this.dl1+=(x1-this.dl1)*.7;this.dl2+=(x2-this.dl2)*.7;this.cl[this.ci]=th(l*.5+this.dl1*cfb);this.crr[this.ci]=th(r*.5+this.dl2*cfb);this.ci=(this.ci+1)&4095;l+=(x1*1.4-l)*comb;r+=(x2*1.4-r)*comb}
+      if(hpc){Z[20]+=(l-Z[20])*hpc;l-=Z[20];Z[21]+=(l-Z[21])*hpc;l-=Z[21];Z[22]+=(r-Z[22])*hpc;r-=Z[22];Z[23]+=(r-Z[23])*hpc;r-=Z[23]}
       const vq=v0+vi*i;l*=vq*pnl;r*=vq*pnr;const z=o+i;L[z]+=l;R[z]+=r;DL[z]+=l*dls;DR[z]+=r*dls;VL[z]+=l*rvs;VR[z]+=r*rvs;this.lv=Math.max(Math.abs(l),Math.abs(r),(this.lv||0)*.999)}
     this.env=env;this.st=st;this.vz=vol;if(this.held&&P[I.em]>0)E.ep={t:P[I.eb]>0?P[I.eb]*60/E.bpm:P[I.et],f:P[I.ef],m:P[I.em],k:1};
     if(env<1e-4&&this.lv<1e-4&&!(this.held&&(st===1||E.gate)))this.act=this.held&&!E.gate&&kd>0?this.act:false;
@@ -271,23 +276,23 @@ class Voice{
 class Fx{constructor(sr){this.sr=sr;const m=this.dm=Math.ceil(sr*2.2);this.dl=new Float32Array(m);this.dr=new Float32Array(m);this.di=0;this.dt=sr*.375;this.fl=this.fr2=this.gl=this.gr=0;
     this.rl=[1433,1601,1867,2053,2251,2399,2617,2797].map(v=>Math.round(v*sr/48000));this.rb=this.rl.map(v=>new Float32Array(v+64));this.ri=new Int32Array(8);this.rd=new Float64Array(8);this.rx=new Float64Array(8);this.rg=new Float64Array(8);
     this.al=[142,107,379,277,149,113,389,283].map(v=>Math.round(v*sr/48000));this.ab=this.al.map(v=>new Float32Array(v));this.ai=new Int32Array(8);this.rm=0;this.we=0}
-  run(B,O,n,E,len){const sr=this.sr,tg=Math.min(this.dm-4,60/E.bpm*.75*sr),fb=.25+E.echo*.55+(E.kE||0)*.12,dm=this.dm,rg=this.rg,T60=Math.min(16,(.8+E.rev*E.rev*7+(E.kR||0)*6)*len);
+  run(B,O,n,E,len){const sr=this.sr,tg=Math.min(this.dm-4,60/E.bpm*.75*sr),fb=.25+E.echo*.55+(E.kE||0)*.12,dm=this.dm,rg=this.rg,bt=this.vx?E.bt||0:0,cD=.42+.3*bt,cR=.55+.27*bt,T60=Math.min(16,(.8+E.rev*E.rev*7+(E.kR||0)*6)*len);
     if(this.rk!==T60){this.rk=T60;for(let i=0;i<8;i++)rg[i]=Math.pow(10,-3*this.rl[i]/(sr*T60))}
     for(let i=0;i<n;i++){
       this.dt+=(tg-this.dt)*.0002;this.rm+=1/sr;const wob=Math.sin(this.rm*TAU*.7)*sr*.00012;let j=this.di-this.dt-wob;if(j<0)j+=dm;const j0=j|0,f=j-j0,j1=j0+1>=dm?0:j0+1;
       const dL=this.dl[j0]*(1-f)+this.dl[j1]*f,dR=this.dr[j0]*(1-f)+this.dr[j1]*f;
-      this.fl+=(dL-this.fl)*.42;this.fr2+=(dR-this.fr2)*.42;this.gl+=(this.fl-this.gl)*.018;this.gr+=(this.fr2-this.gr)*.018;
+      this.fl+=(dL-this.fl)*cD;this.fr2+=(dR-this.fr2)*cD;this.gl+=(this.fl-this.gl)*.018;this.gr+=(this.fr2-this.gr)*.018;
       this.dl[this.di]=th((B.DL[i]+B.DR[i])*.5+(this.fr2-this.gr)*fb)+1e-20;this.dr[this.di]=th((B.DR[i]-B.DL[i])*.25+(this.fl-this.gl)*fb);if(++this.di>=dm)this.di=0;
       let a=B.VL[i]+dL*.25*E.rev,b=B.VR[i]+dR*.25*E.rev;
       for(let k=0;k<8;k++){const u=this.ab[k],q=this.ai[k],z=u[q],x=k<4?a:b,w=x+z*-.62;u[q]=w;if(++this.ai[k]>=this.al[k])this.ai[k]=0;if(k<4)a=z+w*.62;else b=z+w*.62}
-      let s=0;const X=this.rx;for(let k=0;k<8;k++){const u=this.rb[k],L=u.length,md=k<4?(Math.sin(this.rm*TAU*(.31+k*.13)+k)+1)*12:0;let p=this.ri[k]-this.rl[k]+md;if(p<0)p+=L;const p0=p|0,q=p-p0,y=u[p0]*(1-q)+u[p0+1>=L?0:p0+1]*q;this.rd[k]+=(y-this.rd[k])*.55;X[k]=this.rd[k]*rg[k];s+=X[k]}
+      let s=0;const X=this.rx;for(let k=0;k<8;k++){const u=this.rb[k],L=u.length,md=k<4?(Math.sin(this.rm*TAU*(.31+k*.13)+k)+1)*12:0;let p=this.ri[k]-this.rl[k]+md;if(p<0)p+=L;const p0=p|0,q=p-p0,y=u[p0]*(1-q)+u[p0+1>=L?0:p0+1]*q;this.rd[k]+=(y-this.rd[k])*cR;X[k]=this.rd[k]*rg[k];s+=X[k]}
       s*=.25;for(let k=0;k<8;k++){const u=this.rb[k];u[this.ri[k]]=(k&1?b:a)*.35+X[k]-s+1e-20;if(++this.ri[k]>=u.length)this.ri[k]=0}
       /* compresse l'effet seul : la traînée reste longue sans noyer le son */const wl=dL+(X[0]-X[2]+X[4]-X[6])*.7,wr=dR+(X[1]-X[3]+X[5]-X[7])*.7,pw=Math.max(Math.abs(wl),Math.abs(wr));this.we+=(pw-this.we)*(pw>this.we?.004:.00006);const gw=this.we>.13?Math.pow(.13/this.we,.72):1;O.L[i]+=wl*gw;O.R[i]+=wr*gw}}}
 /* Écho à bande d'une voix : le temps glisse, la hauteur avec, et les répétitions peuvent s'emballer sans jamais exploser */
-class Tape{constructor(sr){this.sr=sr;this.N=Math.ceil(sr*1.6);this.b=new Float32Array(this.N);this.i=0;this.t=.3;this.f=0;this.m=0;this.a=this.h=0;this.e=0;this.w=0}
+class Tape{constructor(sr){this.sr=sr;this.N=Math.ceil(sr*1.6);this.b=new Float32Array(this.N);this.i=0;this.t=.3;this.f=0;this.m=0;this.a=this.h=0;this.e=0;this.w=0;this.ca=.34}
   run(B,n,p,live){const sr=this.sr,N=this.N;if(!p||(!live&&this.e<1e-5))return;const tt=Math.min(1.5,Math.max(.006,p.t)),tf=live?p.f:Math.min(.66,p.f),tm=p.m;if(this.e<1e-5&&live&&this.m<.01)this.t=tt;
     for(let i=0;i<n;i++){this.t+=(tt-this.t)*.00022;this.f+=(tf-this.f)*.0006;this.m+=((live?tm:Math.max(tm,this.m))-this.m)*.002;this.w+=.9/sr;let q=this.i-(this.t+Math.sin(TAU*this.w)*.00022)*sr;while(q<0)q+=N;const j=q|0,f=q-j,y=this.b[j]*(1-f)+this.b[j+1>=N?0:j+1]*f;
-      this.a+=(y-this.a)*.34;this.h+=(this.a-this.h)*.012;const z=this.a-this.h;this.b[this.i]=live||this.e>1e-5?th(((B.L[i]+B.R[i])*.5*(live||1)+z*this.f)*1.05):0;if(++this.i>=N)this.i=0;
+      this.a+=(y-this.a)*this.ca;this.h+=(this.a-this.h)*.012;const z=this.a-this.h;this.b[this.i]=live||this.e>1e-5?th(((B.L[i]+B.R[i])*.5*(live||1)+z*this.f)*1.05):0;if(++this.i>=N)this.i=0;
       const o=z*this.m;this.e=Math.max(this.e*.99997,Math.abs(o));B.L[i]+=o*1.06;B.R[i]+=o*.94;B.VL[i]+=o*.12;B.VR[i]+=o*.12}}}
 /* Batterie de secours, calculée à l'allumage, si drums.js ne se charge pas */
 function kit(sr){
@@ -504,11 +509,11 @@ return class Engine{
   constructor(sr,post){this.sr=sr;this.post=post;this.bpm=120;this.gate=0;this.echo=.4;this.rev=.4;this.dep=.6;this.dk=1;this.rg={v:[new Float32Array(RN),new Float32Array(RN)],p:[new Float32Array(RN),new Float32Array(RN)],a:[new Float32Array(RN),new Float32Array(RN)]};this.gc=0;this.lt={v:-1e12,p:-1e12,a:-1e12};this.ev=[];this.evb={set:{},prog:null,duo:null,held:{}};this.lu={v:0,p:0,a:0};this.r0={v:0,p:0,a:0};this.gld=true;this.sD=1;this.sR=1;this.xD=this.xR=this.kE=this.kR=0;this.dw=1;this.lx=this.ly=0;this.root=0;this.scale=[0,3,5,7,10];this.free=false;this.range=2;this.bars=2;this.click=false;this.master=1;
     this.V=[new Voice(this),new Voice(this),new Voice(this),new Voice(this)];
     const mk=()=>['L','R','DL','DR','VL','VR'].reduce((o,k)=>(o[k]=new Float64Array(CB),o),{});this.b=mk();this.vb=mk();this.d=mk();this.db=mk();
-    this.fxV=new Fx(sr);this.fxD=new Fx(sr);this.tp=new Tape(sr);this.ep=null;this.mx=this.my=0;this.mxt=this.myt=0;this.fix=null;this.mod='wob';this.pump=0;this.swing=.35;this.evo=.5;this.dvol=1;this.abs=0;
+    this.bt=0;this.fxV=new Fx(sr);this.fxV.vx=1;this.fxD=new Fx(sr);this.tp=new Tape(sr);this.ep=null;this.mx=this.my=0;this.mxt=this.myt=0;this.fix=null;this.mod='wob';this.pump=0;this.swing=.35;this.evo=.5;this.dvol=1;this.abs=0;
     this.H=Array.from({length:44},()=>({b:null,p:0,o:0,e:0,l:0,r:0,w:0,k:''}));this.X=[];this.pt={on:false,x:.5,y:.5,sy:.5,nx:0,s:null,z:new Float64Array(8),q:0};this.pv=new Array(16).fill(0);this.kit=kit(sr);this.sp=null;this.sets=null;this.x=null;this.kn=null;this.nk=false;this.hx=this.hy=0;this.mp=this.ma=0;this.fxT=new Fx(sr);this.tb=mk();this.ts=mk();this.tl=new Float64Array(CB);this.tr2=new Float64Array(CB);this.tq=0;this.halt=false;this.stopIn=0;this.ci=null;this.A=[];this.ad=null;this.am=null;this.aq=1;this.ab=null;this.ax=this.ay=this.axt=this.ayt=.5;this.fxA=new Fx(sr);this.a=mk();this.aa=mk();this.aqt=0;this.avol=1;
     this.T=[0,1,2,3].map(()=>({b:null,on:false,g:0,v:.9,u:null,m:0,f:.5,rv:0,st:new Strip(sr)}));this.pos=0;this.run=false;this.rec=null;this.arm=null;this.len=0;this.tick=0;
     this.lb=96;this.ll=new Float64Array(this.lb);this.lr=new Float64Array(this.lb);this.li=0;this.lg=1;this.dcx=this.dcy=this.dcu=this.dcw=0;this.cs=0;this.take=null;this.rep=0;this.gs=false;this.gp=0;this.nl=0;this.setLen()}
-  compile(p){const b=new Float64Array(K.length);K.forEach((k,i)=>b[i]=p[k]??D[k]);const xp=(p.map||[]).find(q=>q[0]==='p'&&q[1]==='x');const m=(p.map||[]).filter(q=>q[0] in I).map(q=>Array.isArray(q[2])?{i:I[q[0]],a:q[1],tb:q[2],e:q[3]}:({i:I[q[0]],a:q[1],lo:q[2],hi:q[3],e:q[4]&&q[2]>0&&q[3]>0}));return{b,m,ch:p.ch,cs:p.cs,cn:p.cn,dq:(p.map||[]).some(q=>q[0]==='lq'),fn:!!p.fn,px:p.fn?[p.p-9,p.p+9]:xp?[Math.min(xp[2],xp[3]),Math.max(xp[2],xp[3])]:null}}
+  compile(p){const b=new Float64Array(K.length);K.forEach((k,i)=>b[i]=p[k]??D[k]);const xp=(p.map||[]).find(q=>q[0]==='p'&&q[1]==='x');const m=(p.map||[]).filter(q=>q[0] in I).map(q=>Array.isArray(q[2])?{i:I[q[0]],a:q[1],tb:q[2],e:q[3]}:({i:I[q[0]],a:q[1],lo:q[2],hi:q[3],e:q[4]&&q[2]>0&&q[3]>0,c:q[5]||0}));return{b,m,bt:p.bt?1:0,ch:p.ch,cs:p.cs,cn:p.cn,dq:(p.map||[]).some(q=>q[0]==='lq'),fn:!!p.fn,px:p.fn?[p.p-9,p.p+9]:xp?[Math.min(xp[2],xp[3]),Math.max(xp[2],xp[3])]:null}}
   setLen(){const o=this.len?this.spb():0;this.lbars=this.bars;const b=o?this.abs/o:0;this.len=Math.round(this.bars*4*60/this.bpm*this.sr);if(o&&this.run){this.abs=Math.round(b*this.spb());this.pos=this.abs%this.len}}
   has(){return this.T.some(t=>t.b)||!!this.rec}
   notes(x,P,g,out,sv){let N=1;
@@ -584,7 +589,7 @@ return class Engine{
     if(this.stopIn>0&&(this.stopIn-=n)<=0)this.idle();
     if(this.ci!=null&&this.arm!=null&&this.abs+n>this.ci){this.ci=null;this.begin()}
     for(const v of this.V)if(v.act)v.render(B.L,B.R,B.DL,B.DR,B.VL,B.VR,0,n);
-    {const live=this.V.some(v=>v.held&&v.act&&v.P[I.em]>0);if(this.ep)this.tp.run(B,n,this.ep,live)}{const k=1-Math.exp(-n/sr/.05);this.mx+=(this.mxt-this.mx)*k;this.my+=(this.myt-this.my)*k}
+    {const live=this.V.some(v=>v.held&&v.act&&v.P[I.em]>0);this.bt+=((this.V.reduce((a,v)=>v.act&&v.held?Math.max(a,v.pg.bt):a,-1)+1||this.bt+1)-1-this.bt)*.02;this.tp.ca=.34+.32*this.bt;if(this.ep)this.tp.run(B,n,this.ep,live)}{const k=1-Math.exp(-n/sr/.05);this.mx+=(this.mxt-this.mx)*k;this.my+=(this.myt-this.my)*k}
     const VB=this.vb,DB=this.db;for(let i=0;i<n;i++){VB.L[i]=B.L[i]*this.dw;VB.R[i]=B.R[i]*this.dw}this.fxV.run(B,VB,n,this,1);
     const pat=this.drums(n),atm=this.atmos(n),AB=this.aa,TB=this.tb;this.tracks(n);
     /* pompe : le son vivant s'efface sur chaque temps */
@@ -613,24 +618,24 @@ return class Engine{
 }}
 
 /* ---------- Sons : [nom, réglages, axe Y affiché, axe X affiché] ---------- */
-const X=(k,a,b,e)=>[k,'x',a,b,e],Y=(k,a,b,e)=>[k,'y',a,b,e];
+const X=(k,a,b,e,c)=>[k,'x',a,b,e,c],Y=(k,a,b,e,c)=>[k,'y',a,b,e,c];
 const BANK={
 'Nouveautés FX':[
-['Escalier de bruit',{l1:0,ns:1,ft:1,res:.82,lq:4,lw:4,rv:.15,dl:.2,r:.1,map:[X('cut',250,5200,1),Y('lc',.2,3.6)]},'Hauteur des marches','Filtre'],
-['Fouet',{l1:0,ns:1.3,ft:1,res:.45,a:.004,r:.3,rv:.35,dl:.3,map:[['cut','v',300,9500,1],['vm','v',.02,2.1],['pn','w',-1,1],Y('res',.1,.95)],hint:'Bouge vite : il claque'},'Sifflement','Sonne au mouvement'],
-['Bouche du métro',{l1:0,ns:.9,ft:1,res:.7,lw:1,lr:.23,lc:.7,a:.07,r:1.8,pr:.15,wid:1,map:[X('cut',140,3200,1),Y('rv',.1,1.6),Y('dl',0,.6)]},'Taille du tunnel','Filtre'],
-['Bruit en triolets',{l1:0,ns:1,ft:2,res:.25,lw:2,la:1,rv:.1,r:.08,em:.7,eb:.333,map:[X('cut',300,9000,1),['lq','y',[1.5,3,6,12]],Y('ef',.2,.86)]},'Triolets et rebonds','Filtre passe-haut'],
-['Souffle parlant',{l1:0,ns:1.5,ft:3,res:.4,lw:0,la:.6,rv:.2,dl:.15,r:.15,map:[X('vow',0,1),Y('lr',.8,24,1)]},'Débit','Voyelle'],
-['Emballement',{fn:1,p:55,w1:3,pw:.35,lw:0,lp:9,lr:1.6,rl:3.4,cut:6500,rv:.2,dl:.2,r:.12,map:[X('p',42,78),Y('rb',1,16,1)]},'Durée','Hauteur'],
-['Scie circulaire',{fn:1,p:62,w1:2,uni:3,det:18,ring:.55,w2:2,r2:1.02,drv:2.5,cut:9000,rv:.15,dl:.08,r:.15,map:[X('p',44,92),Y('r2',1.005,3.7,1)]},'Morsure','Hauteur'],
-['Deux doigts élastiques',{fn:1,p:52,w1:0,w2:0,r2:1.5,fm:.5,rv:.3,dl:.3,r:.3,gl:.05,duo:1,map:[X('p',36,84),Y('fm',0,5),['lp','b',0,24],['lr','a',1,28,1]],two:'LFO'},'Métal','Hauteur'],
-['Laser en boucle',{w1:0,lw:2,lp:30,la:.85,rv:.12,dl:.2,r:.06,map:[X('p',50,84),['lq','y',[1,2,3,4,6,8]]]},'Cadence calée','Hauteur'],
-['Corne du port',{w1:2,w2:3,l2:.5,r2:.5,uni:4,det:13,cs:[0,5],cut:700,ea:.8,ed:.5,a:.045,r:1.1,drv:1.8,rv:1,dl:.25,wid:1,map:[X('p',29,48),Y('cut',260,3800,1)]},'Ouverture','Hauteur'],
-['Ricochet',{w1:0,w2:0,r2:2.76,fm:1.2,pe:34,pd:.05,d:.12,r:.1,dl:0,rv:.3,em:.95,ef:.86,su:.0,map:[X('p',48,88),Y('et',.42,.035,1)]},'Temps du rebond','Hauteur'],
-['Rayon paralysant',{w1:0,fm:0,w2:0,r2:.51,lw:0,lp:.8,rv:.35,dl:.3,r:.25,a:.02,map:[X('p',50,90),Y('fm',0,11),Y('lr',4,42,1)]},'Intensité du rayon','Hauteur'],
-['Roulement qui monte',{l1:.5,w1:3,pw:.3,p:50,ns:.7,lw:2,la:1,lr:3,rl:3.2,rp:12,cut:1400,rc:2.6,rv:.25,dl:.08,r:.2,map:[X('p',40,70),Y('rb',2,32,1)]},'Durée','Hauteur'],
-['Chute en spirale',{w1:3,pw:.3,uni:2,det:12,lw:0,lp:5,lr:3,rl:2.5,rp:-36,cut:6000,rv:.3,dl:.35,r:.4,map:[X('p',66,98),Y('rb',1,16,1)]},'Durée','Hauteur'],
-['Gouttes',{w1:0,pe:14,pd:.018,p:78,ar:4,cs:[0,5,12,3,17],d:.05,r:.05,rv:.6,dl:0,em:.7,eb:.75,map:[X('p',62,98),['ar','y',[1,2,3,4,6,8]],Y('ef',.2,.85)]},'Débit et échos','Hauteur']],
+['Escalier de bruit',{bt:1,l1:0,ns:1,ft:1,res:.85,lq:4,lw:4,rv:.15,dl:.2,r:.1,br:.4,map:[['vm','4',[1.83,0.822,1.17,0.673],1],X('cut',500,10000,1),Y('lc',.2,3)]},'Hauteur des marches','Filtre'],
+['Fouet',{bt:1,l1:0,ns:1.3,ft:1,res:.45,a:.004,r:.3,rv:.35,dl:.3,br:.6,map:[['cut','v',600,16000,1,.8],['vm','v',.02,2.1],['pn','w',-1,1],Y('res',.15,.96)],hint:'Bouge vite : il claque'},'Sifflement','Sonne au mouvement'],
+['Bouche du métro',{bt:1,l1:0,ns:.9,ft:1,res:.75,lw:1,lr:.23,lc:.9,a:.07,r:1.8,pr:.15,wid:1,br:.8,map:[['vm','4',[1.64,0.666,1.64,0.666],1],X('cut',250,9000,1,.8),Y('rv',.1,1.6),Y('dl',0,.6)]},'Taille du tunnel','Filtre'],
+['Bruit en triolets',{bt:1,l1:0,ns:1,ft:2,res:.4,lw:2,la:1,rv:.1,r:.08,em:.7,eb:.333,hp:80,br:.3,map:[['vm','4',[1.16,0.77,1.24,0.854],1],X('cut',400,13000,1),['lq','y',[1.5,3,6,12]],Y('ef',.2,.86)]},'Triolets et rebonds','Filtre passe-haut'],
+['Souffle parlant',{bt:1,l1:0,ns:1.5,ft:3,res:.4,lw:0,la:.6,rv:.2,dl:.15,r:.15,hp:90,br:4,map:[X('vow',0,1),Y('lr',.8,24,1)]},'Débit','Voyelle'],
+['Emballement',{bt:1,fn:1,p:55,w1:3,pw:.35,lw:0,lp:9,lr:1.6,rl:3.4,cut:19000,rv:.2,dl:.2,r:.12,hp:60,br:1.8,map:[['vm','4',[1.34,0.763,1.34,0.763],1],X('p',44,86),Y('rb',1,16,1)]},'Durée','Hauteur'],
+['Scie circulaire',{bt:1,fn:1,p:62,w1:2,uni:3,det:18,ring:.55,w2:2,r2:1.02,drv:2.5,cut:19000,rv:.15,dl:.08,r:.15,hp:60,br:1,map:[['vm','4',[1.29,0.835,1.18,0.834],1],X('p',46,96),Y('r2',1.005,3.7,1)]},'Morsure','Hauteur'],
+['Deux doigts élastiques',{bt:1,fn:1,p:52,w1:0,w2:0,r2:1.5,fm:.5,rv:.3,dl:.3,r:.3,gl:.05,duo:1,hp:50,ex:.3,br:1,map:[['vm','4',[2.16,0.829,1.13,0.649],1],X('p',36,92),Y('fm',.2,7),['lp','b',0,24],['lr','a',1,28,1]],two:'LFO'},'Métal','Hauteur'],
+['Laser en boucle',{bt:1,w1:0,lw:2,lp:30,la:.85,rv:.12,dl:.2,r:.06,hp:60,ex:.45,br:1,map:[['vm','4',[1.26,0.693,1.62,0.875],1],X('p',52,94),['lq','y',[1,2,3,4,6,8]]]},'Cadence calée','Hauteur'],
+['Corne du port',{bt:1,w1:2,w2:3,l2:.5,r2:.5,uni:4,det:13,cs:[0,5],cut:700,ea:.8,ed:.5,a:.045,r:1.1,drv:1.8,rv:1,dl:.25,wid:1,hp:25,br:1,map:[['vm','4',[1.26,0.955,1.08,0.78],1],X('p',29,48),Y('cut',500,10000,1)]},'Ouverture','Hauteur'],
+['Ricochet',{bt:1,w1:0,w2:0,r2:2.76,fm:1.8,pe:34,pd:.05,d:.12,r:.1,dl:0,rv:.3,em:.95,ef:.86,su:.0,hp:60,br:.6,map:[['vm','4',[1.08,1.16,0.777,0.99],1],X('p',50,94),Y('et',.42,.035,1)]},'Temps du rebond','Hauteur'],
+['Rayon paralysant',{bt:1,w1:0,fm:0,w2:0,r2:.51,lw:0,lp:.8,rv:.35,dl:.3,r:.25,a:.01,hp:60,ex:.35,br:1,map:[['vm','4',[1.69,0.876,1.17,0.679],1],X('p',50,96),Y('fm',.3,13),Y('lr',4,42,1)]},'Intensité du rayon','Hauteur'],
+['Roulement qui monte',{bt:1,l1:.5,w1:3,pw:.3,p:50,ns:1,lw:2,la:1,lr:3,rl:3.2,rp:12,cut:3200,rc:2.6,rv:.25,dl:.08,r:.2,hp:45,br:1.4,map:[X('p',40,74),Y('rb',2,32,1)]},'Durée','Hauteur'],
+['Chute en spirale',{bt:1,w1:3,pw:.3,uni:2,det:12,lw:0,lp:5,lr:3,rl:2.5,rp:-36,cut:19000,rv:.3,dl:.35,r:.4,hp:50,br:1.7,map:[['vm','4',[1.36,0.838,1.16,0.704],1],X('p',66,102),Y('rb',1,16,1)]},'Durée','Hauteur'],
+['Gouttes',{bt:1,w1:0,pe:14,pd:.018,p:78,ar:4,cs:[0,5,12,3,17],d:.05,r:.05,rv:.6,dl:0,em:.7,eb:.75,hp:80,ex:.12,map:[['vm','4',[1.34,1.27,0.77,0.824],1],X('p',64,104),['ar','y',[1,2,3,4,6,8]],Y('ef',.2,.85)]},'Débit et échos','Hauteur']],
 'Nouveautés notes':[
 ['Thérémine',{note:1,cn:1,oct:1,w1:0,w2:1,l2:.12,gl:.028,a:.018,r:.25,rv:.5,dl:.2,map:[Y('vd',0,1)]},'Vibrato','Notes'],
 ['Archet électrique',{note:1,cn:1,w1:3,pw:.11,uni:1,w2:1,l2:.3,r2:2,cut:3200,gl:.03,a:.028,r:.3,res:.15,rv:.5,dl:.15,map:[Y('vd',0,.9),Y('cut',2200,5200,1),['vm','v',.85,1.2]]},'Vibrato','Notes'],
@@ -643,52 +648,52 @@ const BANK={
 ['Pizzicato',{note:1,oct:1,w1:2,uni:2,det:7,cut:700,ea:2.6,ed:.07,res:.2,a:.001,d:.22,su:.12,r:.12,rv:.35,dl:.45,wid:.7,map:[Y('cut',300,3800,1)]},'Ouverture'],
 ['Basse analogique',{note:1,oct:-1,w1:2,w2:3,l2:.6,r2:.5,ea:1.4,ed:.14,res:.2,r:.07,drv:1.5,rv:.03,dl:.02,map:[Y('cut',110,2400,1)]},'Ouverture']],
 Lasers:[
-['Pistolet laser',{w1:2,pe:44,d:.5,r:.2,cut:9000,res:.4,dl:.35,map:[X('p',38,84),Y('pd',.025,.35,1)]},'Vitesse','Hauteur'],
-['Sirène dub',{fn:1,p:64,w1:3,cut:3200,res:.3,lp:7,lw:0,dl:.1,r:.1,rv:.3,em:.7,eb:.75,map:[['lq','x',[.5,1,2,3,4,6,8]],Y('ef',.15,1.06)]},'Écho qui s’emballe','LFO calé'],
-['Rafale',{fn:1,p:56,w1:2,lw:2,lp:26,cut:7000,res:.35,dl:.35,map:[['lq','x',[.5,1,2,3,4,6,8]],Y('cr',26000,1400,1)]},'Écrasement','Cadence calée'],
-['Soucoupe',{fn:1,p:64,w1:0,w2:0,r2:1.5,vd:.2,fm:1.6,lw:1,gl:.03,dl:.5,rv:.6,a:.015,r:.4,map:[X('lr',.25,60,1),Y('lp',.3,26)]},'Profondeur du LFO','Vitesse du LFO'],
-['Laser liquide',{l1:0,ns:1,ft:1,res:.985,ea:4.5,d:.9,r:.4,dl:0,rv:.35,ed:.12,em:.85,lw:4,lr:3.1,lc:.7,map:[X('cut',160,1400,1),X('et',.6,.018,1),Y('ef',.1,1.08)]},'Répétitions','Temps d’écho']],
+['Pistolet laser',{bt:1,w1:2,pe:44,d:.5,r:.2,cut:18000,res:.3,dl:.35,hp:60,br:1.2,map:[['vm','4',[1.52,0.892,1.12,0.865],1],X('p',42,92),Y('pd',.025,.35,1)]},'Vitesse','Hauteur'],
+['Sirène dub',{bt:1,fn:1,p:64,w1:3,cut:13000,res:.3,lp:7,lw:0,dl:.1,r:.1,rv:.3,em:.7,eb:.75,hp:70,br:1.5,map:[['lq','x',[.5,1,2,3,4,6,8]],Y('ef',.15,1.06)]},'Écho qui s’emballe','LFO calé'],
+['Rafale',{bt:1,fn:1,p:60,w1:2,lw:2,lp:28,cut:18000,res:.3,dl:.35,hp:60,br:1.4,map:[['lq','x',[.5,1,2,3,4,6,8]],Y('cr',34000,2200,1)]},'Écrasement','Cadence calée'],
+['Soucoupe',{bt:1,fn:1,p:66,w1:0,w2:0,r2:1.5,vd:.2,fm:2.4,lw:1,gl:.03,dl:.5,rv:.6,a:.015,r:.4,hp:60,ex:.4,br:1.2,map:[X('lr',.25,60,1),Y('lp',.3,26)]},'Profondeur du LFO','Vitesse du LFO'],
+['Laser liquide',{bt:1,l1:0,ns:1,ft:1,res:.985,ea:4.5,d:.9,r:.4,dl:0,rv:.35,ed:.12,em:.85,lw:4,lr:3.1,lc:.7,br:.4,map:[['vm','4',[1.49,0.738,1.47,0.741],1],X('cut',280,3200,1),X('et',.6,.018,1),Y('ef',.1,1.08)]},'Répétitions','Temps d’écho']],
 Montées:[
-['Vague de bruit',{l1:0,ns:.8,ft:1,cut:260,rc:5.2,rn:.6,a:.15,r:.5,rv:.5,map:[X('res',.15,.96),X('vm',.7,2,1),Y('rb',2,32,1)]},'Durée','Résonance'],
-['Décollage',{fn:1,p:45,w1:2,uni:7,det:28,cut:500,res:.3,rp:24,rc:4.5,ns:.05,rn:6,a:.02,r:.6,rv:.5,wid:1,lw:3,la:.85,map:[['lq','x',[.5,1,2,3,4,6,8]],Y('rb',2,32,1)]},'Durée','Hachage calé'],
-['Sirène de club',{w1:0,w2:2,l2:.15,rp:36,vd:.3,drv:2,cut:7000,dl:.4,rv:.4,a:.04,r:.4,map:[X('p',40,66),Y('rb',2,32,1)]},'Durée','Hauteur'],
-['Chute libre',{w1:2,uni:5,det:30,rp:-48,cut:9000,rc:-3,res:.35,r:.7,rv:.5,dl:.4,wid:1,map:[X('p',64,96),Y('rb',1,16,1)]},'Durée','Hauteur'],
-['Impact',{w1:0,pe:30,pd:.09,ns:.25,cut:2500,ea:2.5,ed:.12,drv:3,d:3.2,r:2,rv:.8,dl:.1,map:[X('p',24,42),Y('ns',0,1.1)]},'Souffle','Hauteur'],
-['Bruit haché',{l1:0,ns:.9,ft:1,res:.5,cut:380,lw:3,la:1,rc:5,r:.4,rv:.4,map:[['lq','x',[.5,1,2,3,4,6,8]],Y('rb',2,32,1)]},'Durée','Hachage calé'],
-['Descente dub',{w1:0,w2:2,l2:.2,rp:-30,lp:1.5,lr:6,dl:.8,rv:.4,r:.4,map:[X('p',66,96),Y('rb',.5,8,1)]},'Durée','Hauteur'],
-['Boum grave',{w1:0,pe:40,pd:.05,drv:4,d:2.4,r:1.5,cut:1800,rv:.5,ns:.08,map:[X('p',22,38),Y('pd',.02,.22,1)]},'Punch','Hauteur'],
-['Cymbale à l’envers',{l1:.25,w1:3,w2:3,r2:1.73,ring:1,p:98,ns:.7,ft:2,cut:3000,a:2.2,r:.05,rv:.35,map:[X('cut',1500,8000,1),Y('a',.4,5,1)]},'Durée','Brillance']],
+['Vague de bruit',{bt:1,l1:0,ns:.8,ft:1,cut:420,rc:5.4,rn:.6,a:.15,r:.5,rv:.5,br:.5,map:[X('res',.2,.965),X('vm',.7,2,1),Y('rb',2,32,1)]},'Durée','Résonance'],
+['Décollage',{bt:1,fn:1,p:45,w1:2,uni:7,det:28,cut:1000,res:.35,rp:24,rc:4.4,ns:.09,rn:6,a:.02,r:.6,rv:.5,wid:1,lw:3,la:.85,hp:35,br:1.3,map:[['lq','x',[.5,1,2,3,4,6,8]],Y('rb',2,32,1)]},'Durée','Hachage calé'],
+['Sirène de club',{bt:1,w1:0,w2:2,l2:.3,rp:36,vd:.3,drv:2,cut:18000,dl:.4,rv:.4,a:.04,r:.4,hp:50,ex:.25,br:1.4,map:[['vm','4',[1.36,0.755,1.36,0.755],1],X('p',42,72),Y('rb',2,32,1)]},'Durée','Hauteur'],
+['Chute libre',{bt:1,w1:2,uni:5,det:30,rp:-48,cut:19000,rc:-2.4,res:.3,r:.7,rv:.5,dl:.4,wid:1,hp:40,br:1.3,map:[['vm','4',[1.36,0.959,1.09,0.747],1],X('p',66,100),Y('rb',1,16,1)]},'Durée','Hauteur'],
+['Impact',{bt:1,w1:0,pe:30,pd:.09,ns:.4,cut:6000,ea:2,ed:.12,drv:3,d:3.2,r:2,rv:.8,dl:.1,br:1.6,map:[['vm','4',[1.45,0.921,0.944,0.901],1],X('p',24,42),Y('ns',.12,1.5)]},'Souffle','Hauteur'],
+['Bruit haché',{bt:1,l1:0,ns:.9,ft:1,res:.55,cut:650,lw:3,la:1,rc:5,r:.4,rv:.4,br:.5,map:[['lq','x',[.5,1,2,3,4,6,8]],Y('rb',2,32,1)]},'Durée','Hachage calé'],
+['Descente dub',{bt:1,w1:0,w2:2,l2:.35,rp:-30,lp:1.5,lr:6,dl:.8,rv:.4,r:.4,hp:50,ex:.3,br:1.4,map:[['vm','4',[1.5,0.871,1.1,0.684],1],X('p',66,100),Y('rb',.5,8,1)]},'Durée','Hauteur'],
+['Boum grave',{bt:1,w1:0,pe:44,pd:.05,drv:4,d:2.4,r:1.5,cut:4500,rv:.5,ns:.14,br:1,map:[['vm','4',[1.58,0.983,0.971,0.79],1],X('p',22,38),Y('pd',.02,.22,1)]},'Punch','Hauteur'],
+['Cymbale à l’envers',{bt:1,l1:.25,w1:3,w2:3,r2:1.73,ring:1,p:98,ns:.7,ft:2,cut:3000,a:2.2,r:.05,rv:.35,map:[X('cut',1500,9000,1),Y('a',.4,5,1)]},'Durée','Brillance']],
 Nappes:[
 ['Cordes disco',{note:1,oct:1,ch:[0,2,4],cs:[0,7,12],w1:2,uni:5,det:16,vd:.12,a:.07,r:.8,rv:.6,wid:1,map:[Y('cut',700,9000,1)]},'Brillance'],
 ['Moteur céleste',{note:1,oct:-1,w1:3,uni:4,det:24,cs:[0,7],lw:1,lc:1.7,cut:800,drv:2.2,res:.4,a:.09,r:2,rv:.6,wid:1,map:[['lq','y',[.5,1,2,3,4,6,8]]]},'LFO calé']],
 Glitch:[
-['Insecte',{w1:2,w2:0,ring:1,r2:5.13,ft:1,res:.35,cut:4200,lw:3,la:.9,dl:.35,map:[X('p',60,100),Y('lr',12,90,1)]},'Battement','Hauteur'],
-['Bulles',{w1:0,lw:2,lp:-16,la:.8,dl:.35,rv:.5,duo:1,eb:.75,map:[X('p',54,92),Y('lr',2,22,1),['em','b',0,.9],['ef','b',.2,1.02],['eb','a',.75,.125,1]],two:'écho'},'Cadence','Hauteur'],
-['Pixel',{fn:1,p:67,w1:3,pw:.25,lw:3,lp:12,dl:.25,map:[['lq','x',[.5,1,2,3,4,6,8]],Y('cr',26000,900,1)]},'Taille des pixels','Cadence calée'],
-['Alien',{fn:1,p:50,w1:2,uni:2,det:20,ft:3,lw:4,gl:.05,rv:.3,dl:.35,map:[X('vow',0,1),Y('lr',1.5,22,1),['lp','v',2.5,22]],hint:'Bouge vite : il s’énerve'},'Débit','Voyelle'],
-['Étincelles',{l1:0,ns:1,ft:1,res:.96,lw:4,lc:2.4,la:.9,cut:2200,dl:0,rv:.4,em:.75,ef:.72,map:[X('lr',3,80,1),Y('et',.012,.5,1)]},'Temps d’écho','Densité']],
+['Insecte',{bt:1,w1:2,w2:0,ring:1,r2:5.13,ft:1,res:.35,cut:5200,lw:3,la:.9,dl:.35,hp:80,map:[['vm','4',[1.14,0.91,1.21,0.966],1],X('p',60,102),Y('lr',12,90,1)]},'Battement','Hauteur'],
+['Bulles',{bt:1,w1:0,lw:2,lp:-16,la:.8,dl:.35,rv:.5,duo:1,eb:.75,hp:60,ex:.18,map:[['vm','4',[1.26,0.802,1.27,0.913],1],X('p',56,102),Y('lr',2,22,1),['em','b',0,.9],['ef','b',.2,1.02],['eb','a',.75,.125,1]],two:'écho'},'Cadence','Hauteur'],
+['Pixel',{bt:1,fn:1,p:69,w1:3,pw:.25,lw:3,lp:12,dl:.25,hp:70,br:1.4,map:[['lq','x',[.5,1,2,3,4,6,8]],Y('cr',34000,1400,1)]},'Taille des pixels','Cadence calée'],
+['Alien',{bt:1,fn:1,p:50,w1:2,uni:2,det:20,ft:3,lw:4,gl:.05,rv:.3,dl:.35,hp:60,br:4,ex:.3,map:[X('vow',0,1),Y('lr',1.5,22,1),['lp','v',2.5,22]],hint:'Bouge vite : il s’énerve'},'Débit','Voyelle'],
+['Étincelles',{bt:1,l1:0,ns:1,ft:1,res:.96,lw:4,lc:2.4,la:.9,cut:3200,dl:0,rv:.4,em:.75,ef:.72,br:.4,map:[['vm','4',[0.838,1.05,0.884,1.07],1],X('lr',3,80,1),Y('et',.012,.5,1)]},'Temps d’écho','Densité']],
 'Bruit':[
-['Bruit blanc filtré',{l1:0,ns:1,ft:0,rv:.12,dl:.08,a:.008,r:.12,map:[X('cut',110,17000,1),Y('res',.03,.965)]},'Résonance','Filtre'],
-['Bruit blanc aigu',{l1:0,ns:1,ft:2,rv:.12,dl:.08,a:.008,r:.12,map:[X('cut',150,11000,1),Y('res',.03,.93)]},'Résonance','Filtre passe-haut'],
-['Bruit découpé',{l1:0,ns:1,ft:0,res:.3,lw:3,la:1,rv:.12,dl:.12,r:.08,map:[X('cut',200,16000,1),['lq','y',[1,2,3,4,6,8]]]},'Découpe calée','Filtre'],
-['Montée blanche',{l1:0,ns:.9,ft:0,cut:170,rc:6.4,rn:.7,res:.35,lq:4,lw:3,a:.1,r:.3,rv:.25,dl:.1,map:[X('la',0,1),Y('rb',2,32,1)]},'Durée','Hachage'],
-['Chute blanche',{l1:0,ns:1,ft:0,rc:-6.5,rn:-.35,res:.4,a:.002,r:.3,rv:.35,dl:.15,map:[X('cut',2500,17000,1),Y('rb',.5,16,1)]},'Durée','Départ du filtre'],
-['Coup de bruit',{l1:0,ns:1.1,ft:0,res:.15,a:.001,r:.1,ea:1.2,ed:.08,rv:.18,dl:.15,map:[X('cut',300,15000,1),Y('d',.05,1.8,1)]},'Longueur','Filtre'],
-['Avion en phase',{l1:0,ns:.8,ft:0,cut:15000,p:48,cb:.85,rv:.2,dl:.08,a:.012,r:.3,map:[X('ct',-24,38),Y('cf',.45,.975)]},'Réinjection','Balayage'],
-['Bruit 8 bits',{l1:0,ns:1,ft:0,rv:.05,dl:.05,a:.003,r:.05,map:[X('cr',350,26000,1),Y('cut',500,17000,1)]},'Filtre','Taux d’échantillonnage'],
-['Bruit en écho',{l1:0,ns:1,ft:1,res:.55,lq:2,lw:2,la:1,rv:.2,dl:0,r:.1,em:.85,eb:.75,map:[X('cut',220,9000,1),Y('ef',.1,1.04)]},'Répétitions','Filtre'],
-['Vague de club',{l1:0,ns:1,ft:0,cut:1300,res:.55,lw:0,rv:.25,dl:.1,r:.3,map:[X('lr',.12,22,1),Y('lc',.3,4.2)]},'Profondeur','Vitesse de la vague'],
-['Vent stéréo',{l1:0,ns:1,ft:1,res:.8,rv:.3,dl:.1,a:.035,r:.5,map:[X('cut',180,7500,1),Y('pr',.1,12,1)]},'Vitesse du tournis','Filtre']],
+['Bruit blanc filtré',{bt:1,l1:0,ns:1,ft:0,rv:.12,dl:.08,a:.004,r:.12,hp:80,br:.6,map:[['vm','4',[2.82,0.853,1.46,0.356],1],X('cut',180,20000,1,.7),Y('res',.1,.975)]},'Résonance','Filtre'],
+['Bruit blanc aigu',{bt:1,l1:0,ns:1,ft:2,rv:.12,dl:.08,a:.004,r:.12,hp:80,br:.3,map:[['vm','4',[1.16,0.929,1.28,0.535],1],X('cut',250,15000,1),Y('res',.1,.95)]},'Résonance','Filtre passe-haut'],
+['Bruit découpé',{bt:1,l1:0,ns:1,ft:0,res:.5,lw:3,la:1,rv:.12,dl:.12,r:.08,hp:80,br:.6,map:[['vm','4',[1.77,0.599,2.2,0.728],1],X('cut',320,20000,1,.7),['lq','y',[1,2,3,4,6,8]]]},'Découpe calée','Filtre'],
+['Montée blanche',{bt:1,l1:0,ns:.9,ft:0,cut:300,rc:6.2,rn:.7,res:.55,lq:4,lw:3,a:.1,r:.3,rv:.25,dl:.1,hp:80,br:.7,map:[X('la',0,1),Y('rb',2,32,1)]},'Durée','Hachage'],
+['Chute blanche',{bt:1,l1:0,ns:1,ft:0,rc:-6,rn:-.35,res:.55,a:.002,r:.3,rv:.35,dl:.15,hp:70,br:.7,map:[['vm','4',[1.56,1.12,0.973,0.718],1],X('cut',5000,20000,1),Y('rb',.5,16,1)]},'Durée','Départ du filtre'],
+['Coup de bruit',{bt:1,l1:0,ns:1.1,ft:0,res:.3,a:.001,r:.1,ea:1.4,ed:.08,rv:.18,dl:.15,hp:80,br:.6,map:[['vm','4',[2.28,1.07,1.03,0.421],1],X('cut',500,19000,1,.7),Y('d',.05,1.8,1)]},'Longueur','Filtre'],
+['Avion en phase',{bt:1,l1:0,ns:.8,ft:0,cut:20000,p:48,cb:.85,rv:.2,dl:.08,a:.012,r:.3,hp:90,br:.8,map:[['vm','4',[1.11,1.13,0.886,0.888],1],X('ct',-20,44),Y('cf',.45,.975)]},'Réinjection','Balayage'],
+['Bruit 8 bits',{bt:1,l1:0,ns:1,ft:0,rv:.05,dl:.05,a:.003,r:.05,hp:80,br:.5,map:[['vm','4',[1.5,1.27,0.958,0.603],1],X('cr',700,34000,1,.8),Y('cut',1200,20000,1)]},'Filtre','Taux d’échantillonnage'],
+['Bruit en écho',{bt:1,l1:0,ns:1,ft:1,res:.6,lq:2,lw:2,la:1,rv:.2,dl:0,r:.1,em:.85,eb:.75,br:.4,map:[['vm','4',[1.53,0.811,1.27,0.802],1],X('cut',350,15000,1,.8),Y('ef',.1,1.04)]},'Répétitions','Filtre'],
+['Vague de club',{bt:1,l1:0,ns:1,ft:0,cut:3000,res:.65,lw:0,rv:.25,dl:.1,r:.3,hp:90,br:.6,map:[['vm','4',[1.1,1.18,0.737,1],1],X('lr',.12,22,1),Y('lc',.3,3.6)]},'Profondeur','Vitesse de la vague'],
+['Vent stéréo',{bt:1,l1:0,ns:1,ft:1,res:.82,rv:.3,dl:.1,a:.035,r:.5,br:.5,map:[['vm','4',[1.65,0.656,1.62,0.662],1],X('cut',280,13000,1,.8),Y('pr',.1,12,1)]},'Vitesse du tournis','Filtre']],
 'Effets fous':[
-['Bip pur',{w1:0,lw:3,la:1,rv:.04,dl:.08,r:.03,a:.002,map:[X('p',57,100),['lq','y',[1,2,3,4,6,8]]]},'Cadence calée','Hauteur'],
-['Sirène disco',{fn:1,p:69,w1:3,cut:6500,lw:5,lp:7,rv:.12,dl:.15,r:.08,map:[X('lr',.4,34,1),Y('ls',0,1)]},'Caractère','Vitesse du LFO'],
-['Balayage stéréo',{w1:0,w2:0,l2:.15,r2:2,lw:2,lp:9,rv:.15,dl:.2,r:.1,map:[X('p',46,98),X('pn',-1,1),Y('lr',.6,34,1)]},'Vitesse du LFO','Hauteur et position'],
-['Hélico stéréo',{l1:.6,w1:2,p:31,ns:.75,ft:0,cut:1500,res:.3,lw:2,la:1,lc:1.3,rv:.12,dl:.04,r:.3,map:[X('pn',-1,1),Y('lr',2.5,32,1)]},'Vitesse des pales','Position'],
-['Résonance folle',{fn:1,p:41,w1:3,uni:2,det:9,ft:0,res:.965,lw:0,rv:.15,dl:.15,r:.15,map:[X('cut',130,7000,1),Y('lr',.25,26,1),Y('lc',.4,2.8)]},'LFO','Filtre'],
-['Métal hurlant',{w1:0,w2:2,r2:3.17,ring:1,lw:0,lr:6.5,rv:.2,dl:.15,r:.12,cut:9000,map:[X('p',40,90),Y('lp',0,19)]},'Profondeur du LFO','Hauteur'],
-['Impulsions',{l1:0,ns:1.2,ft:1,res:.982,lw:2,la:1,rv:.25,dl:.2,r:.15,map:[X('cut',160,8500,1),Y('lr',1,46,1)]},'Vitesse','Hauteur'],
-['Monte ou descend',{w1:3,uni:2,det:10,cut:6000,rb:4,r:.15,rv:.2,dl:.25,map:[X('p',44,84),Y('rp',-34,34)]},'Descend ou monte','Hauteur'],
-['Voix de démon',{fn:1,p:36,w1:2,uni:3,det:28,ft:3,r2:1.41,w2:0,lp:.6,lr:5,gl:.05,rv:.2,dl:.12,r:.2,map:[X('vow',0,1),Y('ring',0,1)]},'Démon','Voyelle']],
+['Bip pur',{bt:1,w1:0,lw:3,la:1,rv:.04,dl:.08,r:.03,a:.002,hp:60,ex:.1,map:[['vm','4',[1.13,0.78,1.38,0.951],1],X('p',57,110),['lq','y',[1,2,3,4,6,8]]]},'Cadence calée','Hauteur'],
+['Sirène disco',{bt:1,fn:1,p:69,w1:3,cut:19000,lw:5,lp:7,rv:.12,dl:.15,r:.08,hp:70,br:1.8,map:[X('lr',.4,34,1),Y('ls',0,1)]},'Caractère','Vitesse du LFO'],
+['Balayage stéréo',{bt:1,w1:0,w2:0,l2:.3,r2:2,lw:2,lp:9,rv:.15,dl:.2,r:.1,hp:60,ex:.4,br:1,map:[['vm','4',[1.6,0.721,1.73,0.757],1],X('p',46,104),X('pn',-1,1),Y('lr',.6,34,1)]},'Vitesse du LFO','Hauteur et position'],
+['Hélico stéréo',{bt:1,l1:.6,w1:2,p:31,ns:1,ft:0,cut:4200,res:.35,lw:2,la:1,lc:1.7,rv:.12,dl:.04,r:.3,br:1.6,map:[X('pn',-1,1),Y('lr',2.5,32,1)]},'Vitesse des pales','Position'],
+['Résonance folle',{bt:1,fn:1,p:41,w1:3,uni:2,det:9,ft:0,res:.97,lw:0,rv:.15,dl:.15,r:.15,hp:55,br:1.2,map:[['vm','4',[1.17,0.921,1.2,0.927],1],X('cut',300,15000,1,.8),Y('lr',.25,26,1),Y('lc',.4,2.4)]},'LFO','Filtre'],
+['Métal hurlant',{bt:1,w1:0,w2:2,r2:3.17,ring:1,lw:0,lr:6.5,rv:.2,dl:.15,r:.12,cut:19000,hp:60,br:.6,map:[X('p',40,96),Y('lp',0,19)]},'Profondeur du LFO','Hauteur'],
+['Impulsions',{bt:1,l1:0,ns:1.2,ft:1,res:.982,lw:2,la:1,rv:.25,dl:.2,r:.15,br:.4,map:[['vm','4',[1.72,0.52,2.27,0.683],1],X('cut',300,14000,1),Y('lr',1,46,1)]},'Vitesse','Hauteur'],
+['Monte ou descend',{bt:1,w1:3,uni:2,det:10,cut:19000,rb:4,r:.15,rv:.2,dl:.25,hp:60,br:1.8,map:[['vm','4',[1.5,0.884,1.1,0.678],1],X('p',44,88),Y('rp',-34,34)]},'Descend ou monte','Hauteur'],
+['Voix de démon',{bt:1,fn:1,p:36,w1:2,uni:3,det:28,ft:3,r2:1.41,w2:0,lp:.6,lr:5,gl:.05,rv:.2,dl:.12,r:.2,hp:50,br:4,ex:.35,map:[['vm','4',[0.785,0.866,1.09,1.21],1],X('vow',0,1),Y('ring',0,1)]},'Démon','Voyelle']],
 Accords:[
 ['Stab mineur 9',{note:1,cs:[0,3,7,10,14],w1:2,uni:2,det:12,ea:2.6,ed:.1,res:.3,d:.42,r:.14,drv:1.4,dl:.35,rv:.4,wid:.9,map:[Y('cut',240,4500,1)]},'Ouverture'],
 ['Rhodes électrique',{note:1,ch:[0,2,4,6],cs:[0,3,7,10],w1:0,w2:0,r2:1,fd:.5,uni:2,det:5,lw:0,lr:4.6,fm:1.5,d:2.4,r:.4,drv:1.3,dl:.2,rv:.35,wid:1,map:[Y('la',0,.85),Y('lr',2.2,7.5,1)]},'Trémolo'],
@@ -850,7 +855,7 @@ const HAB={
 ['Plage de fin de journée',{r:.25,b:170,l:[{t:'bed',s:'plage',g:1},{t:'bed',s:'terr',rt:1.08,g:.2,sl:13},{t:'grn',s:['ha1','ha2'],lo:60,hi:81,d:.4,a:2.5,b:4,g:.36,w0:-.7,w1:1}]}]]};
 /* volumes mesurés */const AG={"Nuit d’été": 0.7, "Au coin du feu": 0.47, "Orbite": 0.95, "Galette usée": 1.48, "Poussière épaisse": 1.87, "Disque sous l’eau": 1.19, "Cassette vierge": 2.09, "Entre deux stations": 1.37, "Bar plein": 0.35, "Derrière le mur": 0.26, "Retour d’after": 0.58, "Rue mouillée": 0.96, "Fenêtre ouverte": 0.55, "Toit la nuit": 0.99, "Averse sur le toit": 1.25, "Plage de fin de journée": 0.32, "Souffle propre": 1.85, "Halo pur": 0.77, "Étoiles": 0.63, "Sillon et basse sourde": 0.38, "Cabine du DJ": 0.39, "Nuage de cristal": 0.63, "Mer sous la bande": 0.92};
 /* volume des grooves étranges, mesuré */const WG={"Usine à funk": 1.75, "Wah qui gratte": 1.82, "Monotron en transe": 1.34, "Poussière qui danse": 1.21, "Tambour de feutre": 1, "Vapeur funk": 0.93, "Respiration du club": 0.82, "Souffle à contretemps": 0.6, "Wah de velours": 0.77};
-/*GAINS*/const GAIN={"Pistolet laser": 0.928, "Sirène dub": 0.318, "Rafale": 0.653, "Soucoupe": 0.521, "Laser liquide": 8.744, "Vague de bruit": 1.234, "Décollage": 0.632, "Sirène de club": 0.498, "Chute libre": 0.485, "Impact": 0.863, "Bruit haché": 1.567, "Descente dub": 0.355, "Boum grave": 0.949, "Cymbale à l’envers": 0.949, "Cordes disco": 0.573, "Moteur céleste": 0.681, "Insecte": 0.838, "Bulles": 0.619, "Pixel": 0.334, "Alien": 0.635, "Étincelles": 3.802, "Stab mineur 9": 1.242, "Rhodes électrique": 0.971, "Cuivres disco": 1.012, "Arpège house": 0.403, "Basse acide": 0.705, "Lead filé": 0.435, "Lead déchiré": 0.533, "Basse garage": 0.966, "Sub": 1.015, "Basse en caoutchouc": 0.507, "Arpège acide": 0.818, "Bruit blanc filtré": 1.797, "Bruit blanc aigu": 0.866, "Bruit découpé": 2.558, "Montée blanche": 1.359, "Chute blanche": 1.443, "Coup de bruit": 3.514, "Avion en phase": 2.534, "Bruit 8 bits": 2.107, "Bruit en écho": 1.649, "Vague de club": 1.257, "Vent stéréo": 1.99, "Bip pur": 0.477, "Sirène disco": 0.287, "Balayage stéréo": 0.404, "Hélico stéréo": 2.123, "Résonance folle": 0.323, "Métal hurlant": 0.639, "Impulsions": 10.624, "Monte ou descend": 0.283, "Voix de démon": 0.93, "Escalier de bruit": 1.786, "Fouet": 0.693, "Bouche du métro": 1.729, "Bruit en triolets": 1.312, "Souffle parlant": 0.897, "Emballement": 0.322, "Scie circulaire": 1.013, "Deux doigts élastiques": 0.391, "Laser en boucle": 0.673, "Corne du port": 1.146, "Ricochet": 1.105, "Rayon paralysant": 0.495, "Roulement qui monte": 1.16, "Chute en spirale": 0.327, "Gouttes": 0.837, "Thérémine": 0.363, "Archet électrique": 0.383, "Solo analogique": 0.578, "Sifflet west coast": 0.459, "Basse qui glisse": 1.026, "Accord mineur 7": 0.726, "Accord majeur 7": 0.773, "Nappe analogique": 0.518, "Pizzicato": 1.223, "Basse analogique": 0.836};/*END*/
+/*GAINS*/const GAIN={"Pistolet laser": 0.433, "Sirène dub": 0.24, "Rafale": 0.425, "Soucoupe": 0.334, "Laser liquide": 4.907, "Vague de bruit": 0.775, "Décollage": 0.662, "Sirène de club": 0.446, "Chute libre": 0.392, "Impact": 0.868, "Bruit haché": 1.221, "Descente dub": 0.341, "Boum grave": 1.172, "Cymbale à l’envers": 0.878, "Cordes disco": 0.573, "Moteur céleste": 0.681, "Insecte": 0.796, "Bulles": 0.591, "Pixel": 0.251, "Alien": 0.461, "Étincelles": 2.645, "Stab mineur 9": 1.242, "Rhodes électrique": 0.971, "Cuivres disco": 1.012, "Arpège house": 0.403, "Basse acide": 0.705, "Lead filé": 0.435, "Lead déchiré": 0.533, "Basse garage": 0.966, "Sub": 1.015, "Basse en caoutchouc": 0.507, "Arpège acide": 0.818, "Bruit blanc filtré": 1.083, "Bruit blanc aigu": 0.57, "Bruit découpé": 1.296, "Montée blanche": 0.717, "Chute blanche": 0.836, "Coup de bruit": 2.046, "Avion en phase": 1.515, "Bruit 8 bits": 1.59, "Bruit en écho": 1.248, "Vague de club": 0.774, "Vent stéréo": 1.452, "Bip pur": 0.462, "Sirène disco": 0.224, "Balayage stéréo": 0.326, "Hélico stéréo": 0.84, "Résonance folle": 0.322, "Métal hurlant": 0.486, "Impulsions": 7.082, "Monte ou descend": 0.229, "Voix de démon": 0.574, "Escalier de bruit": 1.317, "Fouet": 0.388, "Bouche du métro": 1.086, "Bruit en triolets": 0.846, "Souffle parlant": 0.401, "Emballement": 0.232, "Scie circulaire": 0.786, "Deux doigts élastiques": 0.317, "Laser en boucle": 0.4, "Corne du port": 1.024, "Ricochet": 0.742, "Rayon paralysant": 0.319, "Roulement qui monte": 0.854, "Chute en spirale": 0.225, "Gouttes": 0.846, "Thérémine": 0.363, "Archet électrique": 0.383, "Solo analogique": 0.578, "Sifflet west coast": 0.459, "Basse qui glisse": 1.026, "Accord mineur 7": 0.726, "Accord majeur 7": 0.773, "Nappe analogique": 0.518, "Pizzicato": 1.223, "Basse analogique": 0.836};/*END*/
 
 /* ---------- Interface ---------- */
 {
